@@ -94,7 +94,7 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
 </head>
 <body>
 <div class="bandeau"><span class="carre"></span>Réflexe anti-arnaque<span style="font-weight:400;color:#BDBDBD">Espace responsable</span>
-  <div class="droite" id="barreDroite" style="display:none"><span id="qui"></span><span id="maj"></span><button class="btn contour petit" id="btnActualiser">Actualiser</button><button class="btn contour petit" id="btnSortir">Se déconnecter</button></div>
+  <div class="droite" id="barreDroite" style="display:none"><span id="qui"></span><span id="maj"></span><button class="btn contour petit" id="btnMonMdp">Changer mon mot de passe</button><button class="btn contour petit" id="btnActualiser">Actualiser</button><button class="btn contour petit" id="btnSortir">Se déconnecter</button></div>
 </div>
 <div class="demo" id="bandeauDemo">Données de démonstration : 36 agents simulés et les essais faits avec les codes DEMO. Aucun agent réel.</div>
 
@@ -111,13 +111,16 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
     <div class="erreur" id="errPorte" role="alert"></div>
     <button class="btn" type="submit" id="btnPorte">Se connecter</button>
   </form>
-  <p class="note" style="margin-top:18px">Démonstration : saisissez le code DEMO01 à la place de l'adresse e-mail, sans mot de passe.</p>
+  <p class="note" id="oublie" style="margin-top:18px">Mot de passe oublié ? Demandez au compte principal ou à un administrateur : il vous redonne un mot de passe provisoire en un clic, à remplacer par le vôtre à la connexion suivante.</p>
+  <p class="note" style="margin-top:10px">Démonstration : saisissez le code DEMO01 à la place de l'adresse e-mail, sans mot de passe.</p>
 </div>
 
 <div id="changer" style="display:none;max-width:460px;margin:9vh auto;padding:0 24px">
   <h1>Choisissez votre mot de passe</h1>
-  <p class="sous" style="margin-top:10px">Première connexion : remplacez le mot de passe provisoire par le vôtre. Au moins 10 caractères.</p>
+  <p class="sous" id="changerTexte" style="margin-top:10px">Remplacez le mot de passe provisoire par le vôtre. Au moins 10 caractères.</p>
   <form id="formChanger" autocomplete="off">
+    <div id="cAncienBloc" style="display:none"><label for="cAncien" style="display:block;font-weight:700;margin:22px 0 6px">Mot de passe actuel</label>
+    <input type="password" id="cAncien" autocomplete="current-password" style="width:100%;padding:13px;border:2px solid var(--noir);font-size:18px"></div>
     <label for="cNouveau" style="display:block;font-weight:700;margin:22px 0 6px">Nouveau mot de passe</label>
     <input type="password" id="cNouveau" autocomplete="new-password" style="width:100%;padding:13px;border:2px solid var(--noir);font-size:18px" required>
     <label for="cNouveau2" style="display:block;font-weight:700;margin:22px 0 6px">Confirmez le mot de passe</label>
@@ -210,7 +213,7 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
       <div class="outil"><button class="btn noir" id="btnAjouter">Inscrire et créer les codes</button><button class="btn contour" id="btnCodes">Télécharger la liste des codes</button><span id="okAjout" class="note"></span></div>
     </section>
     <section id="comptes" style="display:none">
-      <h2>Accès des responsables</h2><p class="sous">Vous seul pouvez créer ces accès. Chaque responsable voit les mêmes résultats que vous et choisit son mot de passe à sa première connexion.</p>
+      <h2>Accès des responsables</h2><p class="sous">Le compte principal et les administrateurs créent ces accès et redonnent un mot de passe provisoire à qui a oublié le sien. Seul le compte principal nomme les administrateurs.</p>
       <div class="outil">
         <div><label for="nNom">Nom et prénom</label><input id="nNom" maxlength="80"></div>
         <div><label for="nLogin">Adresse e-mail (sert d'identifiant)</label><input id="nLogin" maxlength="120" autocapitalize="none" spellcheck="false"></div>
@@ -228,7 +231,7 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
 var API='https://tlizccllwxrfjltswnkt.supabase.co/rest/v1/rpc/';
 var CLE='sb_publishable_fDdyM5txZS08b6fpkAEVnQ_WTNnD4G_';
 var $=function(id){return document.getElementById(id)};
-var code=null, demo=false, creation=false, donnees=null, agents=[], role='', ancienMdp='';
+var code=null, demo=false, creation=false, donnees=null, agents=[], role='', ancienMdp='', nomResp='';
 if(/[?&]demo=1/.test(location.search))demo=true;
 
 function rpc(fn,args){
@@ -290,7 +293,7 @@ $('formPorte').addEventListener('submit',function(ev){
     b.disabled=false;
     if(!r.ok){erreur('errPorte',r.erreur==='bloque'?'Trop d\'essais : accès bloqué 10 minutes.':r.erreur==='deja_configure'?'Le compte principal existe déjà. Rechargez la page pour vous connecter.':'Adresse e-mail ou mot de passe incorrect. Après 5 erreurs, l\'accès est bloqué 10 minutes.');return}
     creation=false;$('mdp').value='';$('mdp2').value='';
-    if(r.doit_changer){code=r.jeton;role=r.role;ancienMdp=v;$('porte').style.display='none';$('changer').style.display='block';$('cNouveau').focus();return}
+    if(r.doit_changer){code=r.jeton;role=r.role;nomResp=r.nom;ancienMdp=v;$('porte').style.display='none';$('changer').style.display='block';$('cNouveau').focus();return}
     connecte(r);
   },function(){b.disabled=false;erreur('errPorte','Connexion impossible.')});
 });
@@ -299,10 +302,12 @@ $('formChanger').addEventListener('submit',function(ev){
   var n=$('cNouveau').value;
   if(n.length<10){erreur('errChanger','Au moins 10 caractères.');return}
   if(n!==$('cNouveau2').value){erreur('errChanger','Les deux mots de passe sont différents.');return}
-  rpc('resp_changer_mdp',{p_jeton:code,p_ancien:ancienMdp,p_nouveau:n}).then(function(r){
-    if(!r.ok){erreur('errChanger','Mot de passe refusé : choisissez-en un autre, différent du mot de passe provisoire.');return}
-    ancienMdp='';$('cNouveau').value='';$('cNouveau2').value='';$('changer').style.display='none';
-    connecte({jeton:code,role:role,nom:''});
+  var volontaire=$('cAncienBloc').style.display!=='none';
+  rpc('resp_changer_mdp',{p_jeton:code,p_ancien:volontaire?$('cAncien').value:ancienMdp,p_nouveau:n}).then(function(r){
+    if(!r.ok){erreur('errChanger',r.erreur==='ancien_faux'?'Le mot de passe actuel est incorrect.':'Mot de passe refusé : choisissez-en un autre, différent de l\'ancien.');return}
+    ancienMdp='';$('cAncien').value='';$('cNouveau').value='';$('cNouveau2').value='';$('changer').style.display='none';
+    if(volontaire){$('cAncienBloc').style.display='none';$('app').style.display='block';alert('Mot de passe changé.');return}
+    connecte({jeton:code,role:role,nom:nomResp});
   },function(){erreur('errChanger','Connexion impossible.')});
 });
 function connecte(r){
@@ -311,11 +316,11 @@ function connecte(r){
 }
 function ouvrir(r,t){
   code=r.jeton;role=r.role;demo=false;montrerApp(r.nom||'');afficher(t);chargerAgents();qr();
-  if(role==='principal'){$('comptes').style.display='block';chargerResp()}
+  if(role==='principal'||role==='admin'){$('comptes').style.display='block';chargerResp()}
 }
 function montrerApp(nom){
   $('porte').style.display='none';$('changer').style.display='none';$('app').style.display='block';$('barreDroite').style.display='flex';
-  $('qui').textContent=nom;$('gestion').style.display=role==='demo'?'none':'block';
+  $('qui').textContent=nom;$('gestion').style.display=role==='demo'?'none':'block';$('btnMonMdp').style.display=role==='demo'?'none':'';
 }
 function actualiser(){
   rpc('admin_tableau',{p_code:code,p_demo:demo}).then(function(r){if(r.ok)afficher(r)});
@@ -471,6 +476,11 @@ $('btnReglages').addEventListener('click',function(){
     $('okReglages').textContent=r.ok?'Enregistré.':'Refusé : vérifiez le nom de la semaine.';if(r.ok){actualiser();chargerAgents()}});
 });
 
+$('btnMonMdp').addEventListener('click',function(){
+  $('cAncienBloc').style.display='block';$('changerTexte').textContent='Saisissez votre mot de passe actuel, puis le nouveau. Au moins 10 caractères.';
+  $('app').style.display='none';$('changer').style.display='block';erreur('errChanger','');$('cAncien').focus();window.scrollTo(0,0);
+});
+
 /* ---------- Accès des responsables ---------- */
 function provisoire(login,mdp){
   var z=$('provisoire');z.textContent='';z.style.display='block';
@@ -484,14 +494,22 @@ function chargerResp(){
     if(!r.ok)return;var z=$('listeResp');z.textContent='';
     z.appendChild(tableau([
       {t:'Responsable',f:function(x){var w=el('div');w.appendChild(el('strong','',x.nom));w.appendChild(el('div','note',x.login));return w}},
-      {t:'Rôle',f:function(x){return el('span','etiq '+(x.role==='principal'?'':'gris'),x.role==='principal'?'Compte principal':'Responsable')}},
+      {t:'Rôle',f:function(x){return el('span','etiq '+(x.role==='principal'?'':x.role==='admin'?'orange':'gris'),x.role==='principal'?'Compte principal':x.role==='admin'?'Administrateur':'Responsable')}},
       {t:'État',f:function(x){return el('span','etiq '+(!x.actif?'rouge':x.doit_changer?'orange':'vert'),!x.actif?'Désactivé':x.doit_changer?'Mot de passe provisoire':'Actif')}},
       {t:'Dernière connexion',f:function(x){return x.derniere_connexion?quand(x.derniere_connexion):'Jamais'}},
-      {t:'',f:function(x){if(x.role==='principal')return '';var w=el('div');
-        var a=el('button','btn contour petit',x.actif?'Désactiver':'Réactiver');a.addEventListener('click',function(){rpc('resp_gerer',{p_jeton:code,p_id:x.id,p_action:x.actif?'desactiver':'activer'}).then(chargerResp)});
-        var b=el('button','btn contour petit','Nouveau mot de passe');b.addEventListener('click',function(){if(!confirm('Créer un nouveau mot de passe provisoire pour '+x.nom+' ?'))return;
-          rpc('resp_gerer',{p_jeton:code,p_id:x.id,p_action:'reinitialiser'}).then(function(r){if(r.ok)provisoire(x.login,r.mdp_provisoire);chargerResp()})});
-        w.appendChild(a);w.appendChild(document.createTextNode(' '));w.appendChild(b);return w}}
+      {t:'',f:function(x){var w=el('div');
+        function bouton(txt,action,question){var b=el('button','btn contour petit',txt);b.addEventListener('click',function(){if(question&&!confirm(question))return;
+          rpc('resp_gerer',{p_jeton:code,p_id:x.id,p_action:action}).then(function(r){
+            if(r.ok&&r.mdp_provisoire)provisoire(x.login,r.mdp_provisoire);
+            if(!r.ok&&r.erreur==='soi_meme')alert('Pour votre propre compte, utilisez « Changer mon mot de passe » en haut de la page.');
+            chargerResp()})});w.appendChild(b);w.appendChild(document.createTextNode(' '))}
+        bouton('Nouveau mot de passe','reinitialiser','Créer un nouveau mot de passe provisoire pour '+x.nom+' ? L\'ancien ne marchera plus.');
+        if(x.role!=='principal'){
+          bouton(x.actif?'Désactiver':'Réactiver',x.actif?'desactiver':'activer',x.actif?'Désactiver l\'accès de '+x.nom+' ?':null);
+          if(role==='principal')bouton(x.role==='admin'?'Retirer le rôle d\'administrateur':'Nommer administrateur',x.role==='admin'?'retrograder':'promouvoir',
+            x.role==='admin'?null:'Nommer '+x.nom+' administrateur ? Il pourra créer des accès et redonner des mots de passe.');
+        }
+        return w}}
     ],r.responsables||[],'Aucun accès.'));
   });
 }
