@@ -27,13 +27,13 @@ h2{font-size:26px;letter-spacing:-.02em;margin-bottom:6px}
 .sous{color:var(--texte2);margin-bottom:20px;max-width:62em;font-size:16px}
 section{margin-top:56px}
 #porte{display:grid;grid-template-columns:1.05fr 1fr;min-height:calc(100vh - 46px)}
-#porte .accroche{background:var(--noir);color:var(--blanc);padding:64px 56px;display:flex;flex-direction:column;justify-content:space-between}
+#porte .accroche{background:linear-gradient(to bottom,rgba(0,0,0,.94) 0%,rgba(0,0,0,.72) 24%,rgba(0,0,0,0) 44%,rgba(0,0,0,0) 62%,rgba(0,0,0,.86) 80%,rgba(0,0,0,.96) 100%),#000 url(connexion.jpg) center 58%/cover no-repeat;color:var(--blanc);padding:56px 56px 40px;display:flex;flex-direction:column;justify-content:space-between;min-height:760px}
 #porte .marque{display:flex;align-items:center;gap:10px;font-weight:700}
-#porte .grand{font-size:60px;line-height:1.02;letter-spacing:-.035em;font-weight:700;margin-top:40px;max-width:11em}
-#porte ul{list-style:none;margin-top:44px;max-width:30em}
-#porte li{padding:14px 0;border-top:1px solid #3A3A3A;color:#C8C8C8;font-size:17px}
+#porte .grand{font-size:56px;line-height:1.02;letter-spacing:-.035em;font-weight:700;margin-top:28px;max-width:11em;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+#porte ul{list-style:none;max-width:34em}
+#porte li{padding:11px 0;border-top:1px solid rgba(255,255,255,.22);color:#DADADA;font-size:16px}
 #porte li b{color:var(--blanc)}
-#porte .bas{color:#8A8A8A;font-size:13px;margin-top:40px}
+#porte .bas{color:#9A9A9A;font-size:13px;margin-top:18px}
 #porte .formulaire{display:flex;align-items:center;justify-content:center;padding:48px 32px}
 #porte .cadre{width:100%;max-width:400px}
 body.dedans>.bandeau{position:sticky;top:0;z-index:20}
@@ -47,7 +47,7 @@ main{display:flex;flex-direction:column}
 main[data-onglet=vue] [data-o]:not([data-o=vue]),main[data-onglet=agents] [data-o]:not([data-o=agents]),
 main[data-onglet=inscription] [data-o]:not([data-o=inscription]),main[data-onglet=acces] [data-o]:not([data-o=acces]){display:none!important}
 main[data-onglet=agents] .tete,main[data-onglet=inscription] .tete,main[data-onglet=acces] .tete{padding-bottom:0}
-@media (max-width:860px){#porte{grid-template-columns:1fr}#porte .accroche{padding:36px 24px}#porte .grand{font-size:38px;margin-top:24px}#porte ul{margin-top:24px}#porte .formulaire{padding:32px 24px}#onglets .dedans{padding:0 18px;gap:20px}}
+@media (max-width:860px){#porte{grid-template-columns:1fr}#porte .accroche{padding:28px 24px 20px;min-height:440px;background-position:center 62%}#porte .grand{font-size:34px;margin-top:18px}#porte ul{display:none}#porte .formulaire{padding:32px 24px}#onglets .dedans{padding:0 18px;gap:20px}}
 #porte label{display:block;font-weight:700;margin:22px 0 6px}
 #porte input[type=text],#porte input[type=password]{width:100%;padding:13px;border:2px solid var(--noir);font-size:18px}
 #porte .btn{width:100%;margin-top:16px;padding:15px;font-size:17px}
@@ -124,13 +124,15 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
   <div>
    <p class="marque"><span class="carre"></span>Réflexe anti-arnaque</p>
    <p class="grand">Savoir, chaque semaine, où former.</p>
+  </div>
+  <div>
    <ul>
     <li><b>Qui a fait le quiz</b>, qui ne l'a pas fait, agent par agent.</li>
     <li><b>Qui maîtrise la conduite à tenir</b>, et qui doit être rebriefé.</li>
     <li><b>Quand redoubler d'efforts</b> : les alertes se calculent sur vos seuils.</li>
    </ul>
+   <p class="bas">Prise en charge des clients victimes d'arnaques Orange Money. Usage interne.</p>
   </div>
-  <p class="bas">Prise en charge des clients victimes d'arnaques Orange Money. Usage interne.</p>
  </div>
  <div class="formulaire"><div class="cadre">
   <h1 id="porteTitre">Espace responsable</h1>
