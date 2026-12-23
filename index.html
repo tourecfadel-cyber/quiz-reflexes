@@ -282,7 +282,7 @@ $('formCode').addEventListener('submit',function(ev){
   rpc('quiz_start',{p_code:code},15000).then(function(r){
     b.disabled=false;b.textContent='Continuer';
     if(r.ok){
-      st={session:r.session,nom:r.nom,site:r.site,demo:r.demo,campagne:r.campagne,sec:r.secondes,max:r.sorties_max,sorties:r.sorties,
+      st={session:r.session,nom:r.nom,prenom:r.prenom||'',site:r.site,demo:r.demo,campagne:r.campagne,sec:r.secondes,max:r.sorties_max,sorties:r.sorties,
           q:r.questions,idx:-1,phase:'consignes',faites:r.repondues||[],corr:{},choix:{},file:[],serie:0,fin:0,absent:false,ferme:false};
       sauver();consignes();
     }else if(r.erreur==='deja_fait'){
@@ -299,7 +299,7 @@ $('formCode').addEventListener('submit',function(ev){
   });
 });
 function consignes(){
-  $('bonjour').textContent='Bonjour '+st.nom.split(' ')[0];
+  $('bonjour').textContent='Bonjour '+(st.prenom||st.nom.split(' ')[0]);
   $('campagne').textContent=st.campagne+'. '+st.q.length+' situations, environ '+Math.round(st.q.length*0.5)+' minutes.';
   $('rSec').textContent=st.sec+' s';$('rSort').textContent=st.max;
   montrer('consignes');

@@ -77,7 +77,17 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
 #qr svg{width:190px;height:190px;display:block}
 #qr .lien{font-weight:700;word-break:break-all;font-size:17px}
 .note{font-size:13px;color:var(--texte2);margin-top:8px}
-.replie{max-height:420px;overflow:auto;border-bottom:1px solid var(--trait)}
+.replie{max-height:520px;overflow:auto;border-bottom:1px solid var(--trait)}
+.alertes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0;border:2px solid var(--noir)}
+.alerte{padding:16px 18px;border-left:8px solid var(--rouge-c);border-bottom:1px solid var(--trait);border-right:1px solid var(--trait)}
+.alerte.orange{border-left-color:var(--orange)}.alerte.vert{border-left-color:var(--vert-c)}
+.alerte strong{display:block;font-size:17px;line-height:1.25}
+.alerte p{margin-top:6px;color:var(--texte2)}
+.alerte .regle{margin-top:8px;font-size:12.5px;color:var(--texte2)}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filtres button{border:2px solid var(--noir);background:none;padding:7px 12px;font-weight:700}
+.filtres button[aria-pressed=true]{background:var(--noir);color:var(--blanc)}
+.filtres input{padding:8px 10px;border:2px solid var(--noir);margin-left:auto;min-width:220px}
 @media (max-width:860px){main{padding:18px}.chiffres{grid-template-columns:1fr 1fr}.chiffres>div:nth-child(3){border-left:0}.chiffres>div{border-top:2px solid var(--noir)}.chiffres>div:first-child{grid-column:1/-1;border-top:0}.deux{grid-template-columns:1fr}.site{grid-template-columns:1fr}.site .txt{text-align:left}h1{font-size:30px}}
 @media print{.bandeau .droite,.actions,.gestion,.btn{display:none!important}}
 </style>
@@ -112,6 +122,11 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
   <div class="chiffres" id="chiffres"></div>
 
   <section>
+    <h2>Où redoubler d'efforts de formation</h2><p class="sous">Alertes calculées sur les seuils proposés : 85 % d'agents au niveau Acquis ou Maîtrise, 80 % de participation, 40 % d'échec par situation, deux semaines de suite « À renforcer ».</p>
+    <div class="alertes" id="alertes"></div>
+  </section>
+
+  <section>
     <h2>Résultats par site</h2><p class="sous">Répartition des agents ayant terminé le quiz, par niveau.</p>
     <div id="sites"></div>
     <div class="legende"><span style="--c:var(--vert-c)">Maîtrise</span><span style="--c:var(--orange)">Acquis</span><span style="--c:var(--rouge-c)">À renforcer</span><span style="--c:var(--gris)">Pas encore fait</span></div>
@@ -134,8 +149,16 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
   </div>
 
   <section>
-    <h2>Tous les résultats de la semaine</h2><p class="sous" id="resSous"></p>
-    <div id="resultats" class="replie"></div>
+    <h2>Suivi des agents</h2><p class="sous" id="suiviSous"></p>
+    <div class="filtres" id="filtres">
+      <button type="button" data-f="tous" aria-pressed="true">Tous</button>
+      <button type="button" data-f="pasfait" aria-pressed="false">Pas encore fait</button>
+      <button type="button" data-f="renforcer" aria-pressed="false">À renforcer</button>
+      <button type="button" data-f="acquis" aria-pressed="false">Acquis</button>
+      <button type="button" data-f="maitrise" aria-pressed="false">Maîtrise</button>
+      <input type="search" id="cherche" placeholder="Chercher un nom ou un numéro" aria-label="Chercher un agent">
+    </div>
+    <div id="suivi" class="replie"></div>
   </section>
 
   <section id="evolution">
@@ -159,12 +182,15 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
     </section>
 
     <section>
-      <h2>Agents et codes personnels</h2><p class="sous" id="agentsSous"></p>
-      <label for="liste" class="note" style="display:block;margin-bottom:6px">Ajouter des agents : une ligne par agent, au format « Nom Prénom ; Site ». Sites acceptés : Boutique, ADKontact, ISON. Un collage depuis Excel fonctionne aussi.</label>
-      <textarea id="liste" placeholder="OUEDRAOGO Awa ; Boutique&#10;SAWADOGO Issa ; ADKontact"></textarea>
-      <div class="outil"><div><label for="fichier">Ou déposez un fichier Excel ou CSV (colonne A : nom, colonne B : site)</label><input type="file" id="fichier" accept=".xlsx,.csv,.txt"></div><button class="btn contour" id="btnModele">Télécharger le modèle</button></div>
-      <div class="outil"><button class="btn noir" id="btnAjouter">Ajouter et créer les codes</button><button class="btn contour" id="btnCodes">Télécharger la liste des codes</button><span id="okAjout" class="note"></span></div>
-      <div id="agents" class="replie"></div>
+      <h2>Inscrire les agents</h2><p class="sous">Déposez un fichier Excel ou CSV à quatre colonnes : Nom, Prénom, Numéro, Site. Le code personnel de chaque agent est créé automatiquement. Un numéro déjà inscrit n'est pas ajouté deux fois.</p>
+      <div class="outil">
+        <div><label for="fichier">Fichier Excel (.xlsx) ou CSV</label><input type="file" id="fichier" accept=".xlsx,.csv,.txt"></div>
+        <div><label for="siteDefaut">Site, si le fichier n'a pas de colonne Site</label><select id="siteDefaut"><option value="">Lire la colonne Site</option><option>Boutique</option><option>ADKontact</option><option>ISON</option></select></div>
+        <button class="btn contour" id="btnModele">Télécharger le modèle</button>
+      </div>
+      <label for="liste" class="note" style="display:block;margin-bottom:6px">Vérifiez la liste lue, ou saisissez-la ici : une ligne par agent, « Nom ; Prénom ; Numéro ; Site ». Sites acceptés : Boutique, ADKontact, ISON.</label>
+      <textarea id="liste" placeholder="OUEDRAOGO ; Awa ; 70123456 ; Boutique&#10;SAWADOGO ; Issa ; 76543210 ; ADKontact"></textarea>
+      <div class="outil"><button class="btn noir" id="btnAjouter">Inscrire et créer les codes</button><button class="btn contour" id="btnCodes">Télécharger la liste des codes</button><span id="okAjout" class="note"></span></div>
     </section>
   </div>
 </main>
@@ -233,7 +259,7 @@ function entrer(v){
     code=v;$('mdp').value='';$('mdp2').value='';
     $('porte').style.display='none';$('app').style.display='block';$('barreDroite').style.display='flex';
     $('gestion').style.display=estDemo?'none':'block';
-    afficher(r);if(!estDemo)chargerAgents();
+    afficher(r);chargerAgents();if(!estDemo)qr();
   },function(){$('btnPorte').disabled=false;erreur('errPorte','Connexion impossible.')});
 }
 function actualiser(){
@@ -293,21 +319,7 @@ function afficher(d){
     {t:'État',f:function(x){return niveauEtiq({statut:x.statut,niveau:x.statut==='termine'?'Terminé':''}).className.indexOf('rouge')>=0&&x.statut==='cloture'?el('span','etiq rouge','Quiz fermé'):el('span','etiq gris',x.statut==='en_cours'?'En cours':'Terminé')}}
   ],d.signalements,'Aucun signalement cette semaine.'));
 
-  $('resSous').textContent=d.resultats.length+' quiz cette semaine.';
-  var t=$('resultats');t.textContent='';
-  var cols=[
-    {t:'Agent',f:function(x){return x.nom}},{t:'Site',f:function(x){return x.site}},
-    {t:'Début',f:function(x){return quand(x.debut)}},
-    {t:'Score',num:1,f:function(x){return x.score===null?'':x.score+' / '+x.nb}},
-    {t:'Niveau',f:niveauEtiq},
-    {t:'Points essentiels manqués',num:1,f:function(x){return x.erreurs_critiques}},
-    {t:'Sorties',num:1,f:function(x){return x.sorties}},
-    {t:'Durée',num:1,f:function(x){return duree(x.duree_s)}}];
-  if(!demo)cols.push({t:'',f:function(x){if(x.statut==='en_cours')return '';var b=el('button','btn contour petit','Autoriser un nouvel essai');
-      b.addEventListener('click',function(){if(!confirm('Annuler le résultat de '+x.nom+' et lui rouvrir le quiz de cette semaine ?'))return;
-        rpc('admin_autoriser_reprise',{p_code:code,p_session:x.session}).then(actualiser)});return b}});
-  t.appendChild(tableau(cols,d.resultats,'Aucun quiz pour le moment.'));
-
+  alertes();
   var cp=$('campagnes');cp.textContent='';
   cp.appendChild(tableau([
     {t:'Semaine',f:function(x){return x.campagne}},{t:'Variante',num:1,f:function(x){return x.variante}},
@@ -320,35 +332,78 @@ function afficher(d){
 /* ---------- Gestion ---------- */
 function lienAgent(){return location.href.replace(/admin\.html.*$/,'').replace(/[?#].*$/,'')}
 function qr(){
+  if($('qrImg').firstChild)return;
   var u=lienAgent();$('qrLien').textContent=u;
   var s=document.createElement('script');s.src='lib/qrcode.js';
   s.onload=function(){try{var q=window.qrcode(0,'M');q.addData(u);q.make();$('qrImg').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}};
   document.head.appendChild(s);
 }
+var filtre='tous';
 function chargerAgents(){
-  qr();
-  rpc('admin_agents',{p_code:code,p_demo:false}).then(function(r){
-    if(!r.ok)return;agents=r.agents;
-    var fait=agents.filter(function(a){return a.fait}).length;
-    $('agentsSous').textContent=agents.length+' agents inscrits, dont '+fait+' ont fait le quiz de la semaine.';
-    var z=$('agents');z.textContent='';
-    z.appendChild(tableau([
-      {t:'Agent',f:function(a){return a.nom}},{t:'Site',f:function(a){return a.site}},
-      {t:'Code personnel',f:function(a){return el('span','code',a.code)}},
-      {t:'Quiz de la semaine',f:function(a){return el('span','etiq '+(a.fait?'vert':'gris'),a.fait?'Fait':'Pas encore')}},
-      {t:'',f:function(a){var b=el('button','btn contour petit',a.actif?'Désactiver':'Réactiver');
-        b.addEventListener('click',function(){rpc('admin_activer_agent',{p_code:code,p_agent:a.id,p_actif:!a.actif}).then(chargerAgents)});return b}}
-    ],agents,'Aucun agent inscrit. Ajoutez votre liste ci-dessus.'));
-  });
+  rpc('admin_agents',{p_code:code,p_demo:demo}).then(function(r){if(!r.ok)return;agents=r.agents;suivi();alertes()});
+}
+function etat(a){if(a.statut==='en_cours')return 'encours';if(!a.fait)return 'pasfait';if(a.niveau==='Maîtrise')return 'maitrise';if(a.niveau==='Acquis')return 'acquis';return 'renforcer'}
+function suivi(){
+  var actifs=agents.filter(function(a){return a.actif}),fait=actifs.filter(function(a){return a.fait}).length;
+  $('suiviSous').textContent=actifs.length+' agents inscrits : '+fait+' ont fait le quiz de la semaine, '+(actifs.length-fait)+' ne l\'ont pas encore fait.';
+  var mot=$('cherche').value.trim().toLowerCase();
+  var l=agents.filter(function(a){var e=etat(a);
+    if(filtre==='pasfait'&&!(e==='pasfait'||e==='encours'))return false;
+    if(filtre!=='tous'&&filtre!=='pasfait'&&e!==filtre)return false;
+    return !mot||(a.nom+' '+(a.numero||'')).toLowerCase().indexOf(mot)>=0});
+  var cols=[
+    {t:'Agent',f:function(a){var w=el('div');w.appendChild(el('strong','',a.nom));if(!a.actif)w.appendChild(el('span','etiq gris','Désactivé'));return w}},
+    {t:'Numéro',f:function(a){return a.numero||''}},{t:'Site',f:function(a){return a.site}},
+    {t:'Quiz de la semaine',f:function(a){var e=etat(a);return el('span','etiq '+(e==='pasfait'?'gris':e==='encours'?'orange':'vert'),e==='pasfait'?'Pas encore fait':e==='encours'?'En cours':'Fait le '+quand(a.debut))}},
+    {t:'Score',num:1,f:function(a){return a.fait?a.score+' / '+a.nb:''}},
+    {t:'Niveau',f:function(a){if(!a.fait)return '';var w=el('div');w.appendChild(niveauEtiq(a));if(a.suite>=2){w.appendChild(document.createTextNode(' '));w.appendChild(el('span','etiq','2 semaines de suite'))}return w}},
+    {t:'Sorties',num:1,f:function(a){return a.fait?a.sorties:''}}];
+  if(!demo){
+    cols.push({t:'Code personnel',f:function(a){return el('span','code',a.code)}});
+    cols.push({t:'',f:function(a){var w=el('div');
+      if(a.fait){var b=el('button','btn contour petit','Nouvel essai');b.addEventListener('click',function(){if(!confirm('Annuler le résultat de '+a.nom+' et lui rouvrir le quiz de cette semaine ?'))return;
+        rpc('admin_autoriser_reprise',{p_code:code,p_session:a.session}).then(function(){actualiser();chargerAgents()})});w.appendChild(b);w.appendChild(document.createTextNode(' '))}
+      var d=el('button','btn contour petit',a.actif?'Désactiver':'Réactiver');d.addEventListener('click',function(){rpc('admin_activer_agent',{p_code:code,p_agent:a.id,p_actif:!a.actif}).then(chargerAgents)});w.appendChild(d);return w}});
+  }
+  var z=$('suivi');z.textContent='';z.appendChild(tableau(cols,l,agents.length?'Aucun agent dans ce filtre.':'Aucun agent inscrit. Déposez votre liste dans « Inscrire les agents ».'));
+}
+Array.prototype.forEach.call($('filtres').querySelectorAll('button'),function(b){b.addEventListener('click',function(){filtre=b.getAttribute('data-f');
+  Array.prototype.forEach.call($('filtres').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});suivi()})});
+$('cherche').addEventListener('input',suivi);
+function alertes(){
+  var z=$('alertes');if(!donnees)return;z.textContent='';
+  var k=donnees.kpi,fin=k.maitrise+k.acquis+k.a_renforcer,reu=pct(k.maitrise+k.acquis,fin),n=0;
+  function carte(coul,titre,texte,regle){var c=el('div','alerte '+coul);c.appendChild(el('strong','',titre));c.appendChild(el('p','',texte));c.appendChild(el('div','regle',regle));z.appendChild(c);n++}
+  if(!fin){carte('orange','Aucun quiz terminé cette semaine','Les alertes s\'afficheront dès les premiers résultats.','');return}
+  if(reu<85)carte(reu<70?'':'orange','Formation à renforcer : '+reu+' % de réussite','Il manque '+(85-reu)+' points pour atteindre l\'objectif. '+k.a_renforcer+' agents sont à rebriefer.','Seuil : 85 % des agents au niveau Acquis ou Maîtrise');
+  donnees.sites.forEach(function(x){var f=x.maitrise+x.acquis+x.a_renforcer,p=pct(x.maitrise+x.acquis,f);
+    if(f>=3&&p<70)carte('','Brief collectif à prévoir : '+x.site,p+' % de réussite sur '+f+' quiz terminés, soit '+x.a_renforcer+' agents à renforcer sur ce site.','Seuil : moins de 70 % de réussite sur un site')});
+  var q=donnees.questions.filter(function(x){return x.taux_echec>40});
+  if(q.length)carte('',q.length+' situation'+(q.length>1?'s':'')+' ratée'+(q.length>1?'s':'')+' par plus de 40 % des agents',q.map(function(x){return x.theme}).join(', ')+'. À ce niveau, vérifier d\'abord la fiche et la question avant de rebriefer.','Seuil : 40 % d\'échec sur une situation');
+  var ess=donnees.questions.filter(function(x){return x.critique&&x.taux_echec>=15}).sort(function(a,b){return b.taux_echec-a.taux_echec});
+  if(ess.length)carte('orange','Point essentiel fragile : '+ess[0].theme,Math.round(ess[0].taux_echec)+' % des agents l\'ont manqué. Une erreur ici coûte de l\'argent au client ou expose l\'entreprise : à reprendre en brief d\'équipe.','Seuil : 15 % d\'échec sur un point essentiel');
+  var part=pct(k.participants,k.inscrits);
+  if(part<80)carte('orange','Participation à relancer : '+part+' %',(k.inscrits-k.participants)+' agents n\'ont pas encore fait le quiz. Le filtre « Pas encore fait » donne leurs noms.','Seuil : 80 % de participation');
+  var suite=agents.filter(function(a){return a.actif&&a.suite>=2});
+  if(suite.length)carte('',suite.length+' agent'+(suite.length>1?'s':'')+' « À renforcer » deux semaines de suite',suite.slice(0,6).map(function(a){return a.nom}).join(', ')+(suite.length>6?'…':'')+'. Accompagnement individuel par le superviseur.','Seuil : deux quiz de suite au niveau À renforcer');
+  if(k.clotures)carte('orange',k.clotures+' quiz fermé'+(k.clotures>1?'s':'')+' pour sorties de l\'écran','À voir avec les agents concernés, listés dans les signalements.','Règle : quiz fermé à la deuxième sortie');
+  if(!n)carte('vert','Aucun seuil franchi cette semaine','L\'objectif de 85 % est tenu et aucune situation ne dépasse 40 % d\'échec.','');
+}
+function lireLigne(p){
+  p=p.map(function(x){return String(x===null||x===undefined?'':x).trim()});
+  var def=$('siteDefaut').value;
+  if(p.length>=4)return {nom:p[0],prenom:p[1],numero:p[2],site:p[3]||def};
+  if(p.length===3){if(/^(boutique|adkontact|ison)$/i.test(p[2]))return {nom:p[0],prenom:p[1],numero:'',site:p[2]};return {nom:p[0],prenom:p[1],numero:p[2],site:def}}
+  if(p.length===2)return {nom:p[0],prenom:'',numero:'',site:p[1]||def};
+  return null;
 }
 $('btnAjouter').addEventListener('click',function(){
   var liste=[];
-  $('liste').value.split(/\r?\n/).forEach(function(l){var p=l.split(/[;\t]/);if(p.length<2){p=l.split(',')}
-    if(p.length>=2&&p[0].trim())liste.push({nom:p[0].trim(),site:p[p.length-1].trim()})});
+  $('liste').value.split(/\r?\n/).forEach(function(l){if(!l.trim())return;var p=l.split(/[;\t]/);if(p.length<2)p=l.split(',');var o=lireLigne(p);if(o&&o.nom)liste.push(o)});
   if(!liste.length){$('okAjout').textContent='Aucune ligne au bon format.';return}
   rpc('admin_ajouter_agents',{p_code:code,p_liste:liste}).then(function(r){
-    if(!r.ok){$('okAjout').textContent='Ajout refusé.';return}
-    $('okAjout').textContent=r.ajoutes+' agent'+(r.ajoutes>1?'s':'')+' ajouté'+(r.ajoutes>1?'s':'')+(r.rejets.length?' · '+r.rejets.length+' ligne(s) ignorée(s) : site non reconnu':'');
+    if(!r.ok){$('okAjout').textContent='Inscription refusée.';return}
+    $('okAjout').textContent=r.ajoutes+' agent'+(r.ajoutes>1?'s':'')+' inscrit'+(r.ajoutes>1?'s':'')+(r.doublons?' · '+r.doublons+' déjà inscrit'+(r.doublons>1?'s':'')+' (même numéro)':'')+(r.rejets.length?' · '+r.rejets.length+' ligne(s) ignorée(s) : site manquant ou non reconnu':'');
     if(r.ajoutes)$('liste').value='';chargerAgents();actualiser();
   });
 });
@@ -384,10 +439,12 @@ $('btnExcel').addEventListener('click',function(){
       {i:'Part Acquis ou Maîtrise',v:pct(k.maitrise+k.acquis,fin)+' %'},{i:'Quiz fermés pour sorties de l\'écran',v:k.clotures},
       {i:'Score moyen',v:k.score_moyen!==null?Math.round(k.score_moyen)+' %':''},{i:'Export du',v:new Date().toLocaleString('fr-FR')}]);
     if(demo)s.addRow({i:'Attention',v:'Données de démonstration'});
-    var nv=feuille(wb,'Résultats par agent',[['Semaine','campagne',14],['Variante','variante',10],['Agent','nom',30],['Site','site',14],['Statut','statut',12],['Score','score',8],['Sur','nb',6],['Niveau','niveau',14],
+    var nv=feuille(wb,'Résultats par agent',[['Semaine','campagne',14],['Variante','variante',10],['Agent','nom',30],['Numéro','numero',14],['Site','site',14],['Statut','statut',12],['Score','score',8],['Sur','nb',6],['Niveau','niveau',14],
       ['Points essentiels manqués','erreurs_critiques',16],['Sorties de l\'écran','sorties',12],['Reprises','reprises',10],['Début','debut',18],['Durée (s)','duree_s',10]],
       d.resultats.map(function(r){r=Object.assign({},r);r.debut=quand(r.debut);r.statut={termine:'Terminé',cloture:'Fermé',en_cours:'En cours'}[r.statut]||r.statut;return r}));
-    nv.eachRow(function(r,n){if(n<2)return;var c=r.getCell(8),v=c.value;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:v==='Maîtrise'?'FFDDF2DC':v==='Acquis'?'FFFFE4CC':v?'FFFBD9D3':'FFFFFFFF'}}});
+    nv.eachRow(function(r,n){if(n<2)return;var c=r.getCell(9),v=c.value;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:v==='Maîtrise'?'FFDDF2DC':v==='Acquis'?'FFFFE4CC':v?'FFFBD9D3':'FFFFFFFF'}}});
+    feuille(wb,'Suivi des agents',[['Agent','nom',30],['Numéro','numero',14],['Site','site',14],['Quiz de la semaine','etat',18],['Score','score',8],['Sur','nb',6],['Niveau','niveau',14],['À renforcer 2 semaines de suite','suite',18],['Quiz faits au total','quiz_faits',12]],
+      agents.filter(function(a){return a.actif}).map(function(a){return {nom:a.nom,numero:a.numero||'',site:a.site,etat:a.fait?'Fait':a.statut==='en_cours'?'En cours':'Pas encore fait',score:a.fait?a.score:'',nb:a.fait?a.nb:'',niveau:a.fait?a.niveau:'',suite:a.suite>=2?'Oui':'Non',quiz_faits:a.quiz_faits}}));
     feuille(wb,'Détail des réponses',[['Semaine','campagne',14],['Agent','nom',28],['Site','site',14],['Question','question',10],['Thème','theme',28],['Point essentiel','critique',12],['Correct','correct',10],
       ['Hors délai','hors_delai',10],['Temps (s)','duree_s',10],['Réponse choisie','reponse_choisie',50],['Bonne réponse','bonne_reponse',50]],
       d.reponses.map(function(r){r=Object.assign({},r);r.critique=r.critique?'Oui':'Non';r.correct=r.correct?'Oui':'Non';r.hors_delai=r.hors_delai?'Oui':'Non';return r}));
@@ -399,24 +456,24 @@ $('btnExcel').addEventListener('click',function(){
   }).catch(function(){alert('Export impossible. Vérifiez la connexion et réessayez.')}).then(function(){b.disabled=false;b.textContent='Exporter en Excel'});
 });
 $('btnModele').addEventListener('click',function(){
-  telecharger(new Blob(['\ufeffNom et prénom;Site\r\nOUEDRAOGO Awa;Boutique\r\nSAWADOGO Issa;ADKontact\r\nKABORE Fatou;ISON\r\n'],{type:'text/csv;charset=utf-8'}),'Modele_liste_agents.csv');
+  telecharger(new Blob(['\ufeffNom;Prénom;Numéro;Site\r\nOUEDRAOGO;Awa;70123456;Boutique\r\nSAWADOGO;Issa;76543210;ADKontact\r\nKABORE;Fatou;65432109;ISON\r\n'],{type:'text/csv;charset=utf-8'}),'Modele_liste_agents.csv');
 });
 $('fichier').addEventListener('change',function(){
   var f=this.files[0],zone=$('liste');if(!f)return;
-  function poser(lignes){var ok=lignes.filter(function(l){return l[0]&&l[1]&&!/^nom/i.test(String(l[0]).trim())});
-    zone.value=ok.map(function(l){return String(l[0]).trim()+' ; '+String(l[1]).trim()}).join('\n');
-    $('okAjout').textContent=ok.length+' ligne'+(ok.length>1?'s':'')+' lue'+(ok.length>1?'s':'')+' dans le fichier. Vérifiez, puis cliquez sur « Ajouter et créer les codes ».'}
+  function poser(lignes){var ok=lignes.filter(function(l){return l[0]&&String(l[0]).trim()&&!/^nom/i.test(String(l[0]).trim())});
+    zone.value=ok.map(function(l){return l.map(function(x){return String(x===null||x===undefined?'':x).trim()}).join(' ; ')}).join('\n');
+    $('okAjout').textContent=ok.length+' ligne'+(ok.length>1?'s':'')+' lue'+(ok.length>1?'s':'')+' dans le fichier. Vérifiez, puis cliquez sur « Inscrire et créer les codes ».'}
   if(/\.xlsx$/i.test(f.name)){
     charger('lib/exceljs.min.js',function(){return !!window.ExcelJS}).then(function(){return f.arrayBuffer()})
       .then(function(buf){var wb=new window.ExcelJS.Workbook();return wb.xlsx.load(buf).then(function(){var ws=wb.worksheets[0],l=[];
-        ws.eachRow(function(r){l.push([r.getCell(1).text,r.getCell(2).text])});poser(l)})})
-      .catch(function(){$('okAjout').textContent='Fichier illisible. Utilisez le modèle, ou collez la liste dans la zone ci-dessus.'});
+        ws.eachRow(function(r){var n=Math.min(4,Math.max(2,ws.actualColumnCount)),t=[];for(var i=1;i<=n;i++)t.push(r.getCell(i).text);l.push(t)});poser(l)})})
+      .catch(function(){$('okAjout').textContent='Fichier illisible. Utilisez le modèle, ou saisissez la liste dans la zone ci-dessous.'});
   }else{
-    f.text().then(function(t){poser(t.replace(/^\ufeff/,'').split(/\r?\n/).map(function(l){var p=l.split(/[;\t]/);if(p.length<2)p=l.split(',');return [p[0],p[p.length-1]]}))});
+    f.text().then(function(t){poser(t.replace(/^\ufeff/,'').split(/\r?\n/).map(function(l){var p=l.split(/[;\t]/);if(p.length<2)p=l.split(',');return p.slice(0,4)}))});
   }
 });
 $('btnCodes').addEventListener('click',function(){
-  var l=['Agent;Site;Code personnel'].concat(agents.map(function(a){return a.nom+';'+a.site+';'+a.code}));
+  var l=['Agent;Numéro;Site;Code personnel'].concat(agents.map(function(a){return a.nom+';'+(a.numero||'')+';'+a.site+';'+a.code}));
   telecharger(new Blob(['\ufeff'+l.join('\r\n')],{type:'text/csv;charset=utf-8'}),'Codes_agents_quiz.csv');
 });
 })();
