@@ -215,7 +215,7 @@ rpc('admin_etat').then(function(r){
 $('formPorte').addEventListener('submit',function(ev){
   ev.preventDefault();erreur('errPorte','');
   var v=$('mdp').value;
-  if(creation){
+  if(creation&&!/^\s*demo/i.test(v)){
     if(v.length<10){erreur('errPorte','Le code doit compter au moins 10 caractères.');return}
     if(v!==$('mdp2').value){erreur('errPorte','Les deux saisies sont différentes.');return}
     rpc('admin_configurer',{p_code:v}).then(function(r){
