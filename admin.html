@@ -12,7 +12,7 @@ body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--noir);b
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-.bandeau{background:var(--noir);color:var(--blanc);padding:14px 28px;display:flex;align-items:center;gap:10px;font-weight:700}
+.bandeau{background:var(--noir);color:var(--blanc);min-height:46px;padding:10px 28px;display:flex;align-items:center;gap:10px;font-weight:700}
 .carre{width:14px;height:14px;background:var(--orange);flex:none}
 .bandeau .droite{margin-left:auto;display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px}
 .bandeau .droite .btn{color:var(--blanc)}
@@ -21,12 +21,33 @@ button{cursor:pointer}
 .btn.contour{background:none;border:2px solid currentColor}
 .btn.petit{padding:5px 10px;font-size:13px;border-width:1px}
 .btn:disabled{opacity:.45;cursor:default}
-main{max-width:1180px;margin:0 auto;padding:28px}
-h1{font-size:38px;line-height:1.05;letter-spacing:-.02em}
-h2{font-size:22px;letter-spacing:-.01em;margin-bottom:4px}
-.sous{color:var(--texte2);margin-bottom:16px}
-section{margin-top:44px}
-#porte{max-width:460px;margin:9vh auto;padding:0 24px}
+main{max-width:1180px;margin:0 auto;padding:40px 28px 80px;width:100%}
+h1{font-size:44px;line-height:1.05;letter-spacing:-.03em}
+h2{font-size:26px;letter-spacing:-.02em;margin-bottom:6px}
+.sous{color:var(--texte2);margin-bottom:20px;max-width:62em;font-size:16px}
+section{margin-top:56px}
+#porte{display:grid;grid-template-columns:1.05fr 1fr;min-height:calc(100vh - 46px)}
+#porte .accroche{background:var(--noir);color:var(--blanc);padding:64px 56px;display:flex;flex-direction:column;justify-content:space-between}
+#porte .marque{display:flex;align-items:center;gap:10px;font-weight:700}
+#porte .grand{font-size:60px;line-height:1.02;letter-spacing:-.035em;font-weight:700;margin-top:40px;max-width:11em}
+#porte ul{list-style:none;margin-top:44px;max-width:30em}
+#porte li{padding:14px 0;border-top:1px solid #3A3A3A;color:#C8C8C8;font-size:17px}
+#porte li b{color:var(--blanc)}
+#porte .bas{color:#8A8A8A;font-size:13px;margin-top:40px}
+#porte .formulaire{display:flex;align-items:center;justify-content:center;padding:48px 32px}
+#porte .cadre{width:100%;max-width:400px}
+body.dedans>.bandeau{position:sticky;top:0;z-index:20}
+#onglets{background:var(--blanc);border-bottom:1px solid var(--trait);position:sticky;top:46px;z-index:19}
+#onglets .dedans{max-width:1180px;margin:0 auto;padding:0 28px;display:flex;gap:28px;overflow-x:auto}
+#onglets button{background:none;border:0;border-bottom:4px solid transparent;padding:16px 0 12px;font-weight:700;font-size:16px;color:var(--texte2);white-space:nowrap}
+#onglets button[aria-current=page]{color:var(--noir);border-bottom-color:var(--orange)}
+#onglets button:hover{color:var(--noir)}
+main{display:flex;flex-direction:column}
+#gestion{display:flex;flex-direction:column}
+main[data-onglet=vue] [data-o]:not([data-o=vue]),main[data-onglet=agents] [data-o]:not([data-o=agents]),
+main[data-onglet=inscription] [data-o]:not([data-o=inscription]),main[data-onglet=acces] [data-o]:not([data-o=acces]){display:none!important}
+main[data-onglet=agents] .tete,main[data-onglet=inscription] .tete,main[data-onglet=acces] .tete{padding-bottom:0}
+@media (max-width:860px){#porte{grid-template-columns:1fr}#porte .accroche{padding:36px 24px}#porte .grand{font-size:38px;margin-top:24px}#porte ul{margin-top:24px}#porte .formulaire{padding:32px 24px}#onglets .dedans{padding:0 18px;gap:20px}}
 #porte label{display:block;font-weight:700;margin:22px 0 6px}
 #porte input[type=text],#porte input[type=password]{width:100%;padding:13px;border:2px solid var(--noir);font-size:18px}
 #porte .btn{width:100%;margin-top:16px;padding:15px;font-size:17px}
@@ -89,7 +110,7 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
 .filtres button[aria-pressed=true]{background:var(--noir);color:var(--blanc)}
 .filtres input{padding:8px 10px;border:2px solid var(--noir);margin-left:auto;min-width:220px}
 @media (max-width:860px){main{padding:18px}.chiffres{grid-template-columns:1fr 1fr}.chiffres>div:nth-child(3){border-left:0}.chiffres>div{border-top:2px solid var(--noir)}.chiffres>div:first-child{grid-column:1/-1;border-top:0}.deux{grid-template-columns:1fr}.site{grid-template-columns:1fr}.site .txt{text-align:left}h1{font-size:30px}}
-@media print{.bandeau .droite,.actions,.gestion,.btn{display:none!important}}
+@media print{.bandeau .droite,.actions,.gestion,.btn,#onglets{display:none!important}body.dedans>.bandeau{position:static}}
 </style>
 </head>
 <body>
@@ -99,6 +120,19 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
 <div class="demo" id="bandeauDemo">Données de démonstration : 36 agents simulés et les essais faits avec les codes DEMO. Aucun agent réel.</div>
 
 <div id="porte">
+ <div class="accroche">
+  <div>
+   <p class="marque"><span class="carre"></span>Réflexe anti-arnaque</p>
+   <p class="grand">Savoir, chaque semaine, où former.</p>
+   <ul>
+    <li><b>Qui a fait le quiz</b>, qui ne l'a pas fait, agent par agent.</li>
+    <li><b>Qui maîtrise la conduite à tenir</b>, et qui doit être rebriefé.</li>
+    <li><b>Quand redoubler d'efforts</b> : les alertes se calculent sur vos seuils.</li>
+   </ul>
+  </div>
+  <p class="bas">Prise en charge des clients victimes d'arnaques Orange Money. Usage interne.</p>
+ </div>
+ <div class="formulaire"><div class="cadre">
   <h1 id="porteTitre">Espace responsable</h1>
   <p class="sous" id="porteTexte" style="margin-top:10px">Connectez-vous avec votre adresse e-mail et votre mot de passe.</p>
   <form id="formPorte" autocomplete="on">
@@ -113,6 +147,7 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
   </form>
   <p class="note" id="oublie" style="margin-top:18px">Mot de passe oublié ? Demandez au compte principal ou à un administrateur : il vous redonne un mot de passe provisoire en un clic, à remplacer par le vôtre à la connexion suivante.</p>
   <p class="note" style="margin-top:10px">Démonstration : saisissez le code DEMO01 à la place de l'adresse e-mail, sans mot de passe.</p>
+ </div></div>
 </div>
 
 <div id="changer" style="display:none;max-width:460px;margin:9vh auto;padding:0 24px">
@@ -130,7 +165,15 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
   </form>
 </div>
 
-<main id="app" style="display:none">
+<nav id="onglets" style="display:none" aria-label="Rubriques">
+  <div class="dedans">
+    <button type="button" data-v="vue" aria-current="page">Vue d'ensemble</button>
+    <button type="button" data-v="agents">Suivi des agents</button>
+    <button type="button" data-v="inscription" id="ongInscription">Inscription et QR code</button>
+    <button type="button" data-v="acces" id="ongAcces" style="display:none">Accès des responsables</button>
+  </div>
+</nav>
+<main id="app" data-onglet="vue" style="display:none">
   <div class="tete">
     <div><h1 id="titre">Semaine 1</h1><p class="sous" id="sousTitre" style="margin:6px 0 0"></p></div>
     <div class="actions">
@@ -139,25 +182,25 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
     </div>
   </div>
 
-  <div class="chiffres" id="chiffres"></div>
+  <div class="chiffres" id="chiffres" data-o="vue"></div>
 
-  <section>
+  <section data-o="vue">
     <h2>Où redoubler d'efforts de formation</h2><p class="sous">Alertes calculées sur les seuils proposés : 85 % d'agents au niveau Acquis ou Maîtrise, 80 % de participation, 40 % d'échec par situation, deux semaines de suite « À renforcer ».</p>
     <div class="alertes" id="alertes"></div>
   </section>
 
-  <section>
+  <section data-o="vue">
     <h2>Résultats par site</h2><p class="sous">Répartition des agents ayant terminé le quiz, par niveau.</p>
     <div id="sites"></div>
     <div class="legende"><span style="--c:var(--vert-c)">Maîtrise</span><span style="--c:var(--orange)">Acquis</span><span style="--c:var(--rouge-c)">À renforcer</span><span style="--c:var(--gris)">Pas encore fait</span></div>
   </section>
 
-  <section>
+  <section data-o="vue">
     <h2>Situations les plus ratées</h2><p class="sous">Au-dessus de 40 % d'échec, le problème vient souvent de la fiche ou de la question : à remonter avant de rebriefer.</p>
     <div id="questions"></div>
   </section>
 
-  <div class="deux">
+  <div class="deux" data-o="agents">
     <section>
       <h2>Agents à rebriefer</h2><p class="sous">Niveau « À renforcer » : moins de 10 sur 12, ou un point essentiel manqué.</p>
       <div id="rebrief"></div>
@@ -168,7 +211,7 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
     </section>
   </div>
 
-  <section>
+  <section data-o="agents" style="order:-1">
     <h2>Suivi des agents</h2><p class="sous" id="suiviSous"></p>
     <div class="filtres" id="filtres">
       <button type="button" data-f="tous" aria-pressed="true">Tous</button>
@@ -181,18 +224,18 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
     <div id="suivi" class="replie"></div>
   </section>
 
-  <section id="evolution">
+  <section id="evolution" data-o="vue">
     <h2>Évolution semaine après semaine</h2><p class="sous">Part des agents au niveau « Acquis » ou « Maîtrise ».</p>
     <div id="campagnes"></div>
   </section>
 
   <div class="gestion" id="gestion">
-    <section>
+    <section data-o="inscription">
       <h2>Accès des agents</h2><p class="sous">Les agents scannent ce code, saisissent leur code personnel et font le quiz. Rien à installer.</p>
       <div id="qr"><div id="qrImg"></div><div><div class="lien" id="qrLien"></div><p class="note">Affichez ce QR code en salle de pause ou envoyez le lien. Sans code personnel, la page ne montre aucune question.</p></div></div>
     </section>
 
-    <section>
+    <section data-o="inscription">
       <h2>Quiz de la semaine</h2><p class="sous">Changer de semaine ouvre une nouvelle tentative à chaque agent.</p>
       <div class="outil">
         <div><label for="rCampagne">Nom de la semaine</label><input id="rCampagne" maxlength="40"></div>
@@ -201,7 +244,7 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
       </div>
     </section>
 
-    <section>
+    <section data-o="inscription" style="order:-1">
       <h2>Inscrire les agents</h2><p class="sous">Déposez un fichier Excel ou CSV à quatre colonnes : Nom, Prénom, Numéro, Site. Le code personnel de chaque agent est créé automatiquement. Un numéro déjà inscrit n'est pas ajouté deux fois.</p>
       <div class="outil">
         <div><label for="fichier">Fichier Excel (.xlsx) ou CSV</label><input type="file" id="fichier" accept=".xlsx,.csv,.txt"></div>
@@ -212,7 +255,7 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
       <textarea id="liste" placeholder="OUEDRAOGO ; Awa ; 70123456 ; Boutique&#10;SAWADOGO ; Issa ; 76543210 ; ADKontact"></textarea>
       <div class="outil"><button class="btn noir" id="btnAjouter">Inscrire et créer les codes</button><button class="btn contour" id="btnCodes">Télécharger la liste des codes</button><span id="okAjout" class="note"></span></div>
     </section>
-    <section id="comptes" style="display:none">
+    <section id="comptes" data-o="acces" style="display:none">
       <h2>Accès des responsables</h2><p class="sous">Le compte principal et les administrateurs créent ces accès et redonnent un mot de passe provisoire à qui a oublié le sien. Seul le compte principal nomme les administrateurs.</p>
       <div class="outil">
         <div><label for="nNom">Nom et prénom</label><input id="nNom" maxlength="80"></div>
@@ -306,7 +349,7 @@ $('formChanger').addEventListener('submit',function(ev){
   rpc('resp_changer_mdp',{p_jeton:code,p_ancien:volontaire?$('cAncien').value:ancienMdp,p_nouveau:n}).then(function(r){
     if(!r.ok){erreur('errChanger',r.erreur==='ancien_faux'?'Le mot de passe actuel est incorrect.':'Mot de passe refusé : choisissez-en un autre, différent de l\'ancien.');return}
     ancienMdp='';$('cAncien').value='';$('cNouveau').value='';$('cNouveau2').value='';$('changer').style.display='none';
-    if(volontaire){$('cAncienBloc').style.display='none';$('app').style.display='block';alert('Mot de passe changé.');return}
+    if(volontaire){$('cAncienBloc').style.display='none';$('app').style.display='block';$('onglets').style.display='block';alert('Mot de passe changé.');return}
     connecte({jeton:code,role:role,nom:nomResp});
   },function(){erreur('errChanger','Connexion impossible.')});
 });
@@ -318,7 +361,13 @@ function ouvrir(r,t){
   code=r.jeton;role=r.role;demo=false;montrerApp(r.nom||'');afficher(t);chargerAgents();qr();
   if(role==='principal'||role==='admin'){$('comptes').style.display='block';chargerResp()}
 }
+Array.prototype.forEach.call($('onglets').querySelectorAll('button'),function(b){b.addEventListener('click',function(){
+  $('app').setAttribute('data-onglet',b.getAttribute('data-v'));
+  Array.prototype.forEach.call($('onglets').querySelectorAll('button'),function(x){if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+  window.scrollTo(0,0)})});
 function montrerApp(nom){
+  document.body.classList.add('dedans');$('onglets').style.display='block';
+  $('ongInscription').style.display=role==='demo'?'none':'';$('ongAcces').style.display=(role==='principal'||role==='admin')?'':'none';
   $('porte').style.display='none';$('changer').style.display='none';$('app').style.display='block';$('barreDroite').style.display='flex';
   $('qui').textContent=nom;$('gestion').style.display=role==='demo'?'none':'block';$('btnMonMdp').style.display=role==='demo'?'none':'';
 }
@@ -478,7 +527,7 @@ $('btnReglages').addEventListener('click',function(){
 
 $('btnMonMdp').addEventListener('click',function(){
   $('cAncienBloc').style.display='block';$('changerTexte').textContent='Saisissez votre mot de passe actuel, puis le nouveau. Au moins 10 caractères.';
-  $('app').style.display='none';$('changer').style.display='block';erreur('errChanger','');$('cAncien').focus();window.scrollTo(0,0);
+  $('app').style.display='none';$('onglets').style.display='none';$('changer').style.display='block';erreur('errChanger','');$('cAncien').focus();window.scrollTo(0,0);
 });
 
 /* ---------- Accès des responsables ---------- */
