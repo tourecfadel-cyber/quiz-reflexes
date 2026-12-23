@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Réflexe anti-arnaque – Espace responsable</title>
+<style>
+:root{--noir:#000;--blanc:#fff;--orange:#FF7900;--gris:#F2F2F2;--trait:#D6D6D6;--texte2:#595959;--vert:#1B8A3C;--vert-c:#3DBE61;--rouge:#C2330F;--rouge-c:#F0522A;--rouge-fond:#FBE6E0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--noir);background:var(--blanc);font-size:15px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.bandeau{background:var(--noir);color:var(--blanc);padding:14px 28px;display:flex;align-items:center;gap:10px;font-weight:700}
+.carre{width:14px;height:14px;background:var(--orange);flex:none}
+.bandeau .droite{margin-left:auto;display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px}
+.bandeau .droite .btn{color:var(--blanc)}
+.btn{background:var(--orange);color:var(--noir);font-weight:700;border:0;padding:10px 16px}
+.btn.noir{background:var(--noir);color:var(--blanc)}
+.btn.contour{background:none;border:2px solid currentColor}
+.btn.petit{padding:5px 10px;font-size:13px;border-width:1px}
+.btn:disabled{opacity:.45;cursor:default}
+main{max-width:1180px;margin:0 auto;padding:28px}
+h1{font-size:38px;line-height:1.05;letter-spacing:-.02em}
+h2{font-size:22px;letter-spacing:-.01em;margin-bottom:4px}
+.sous{color:var(--texte2);margin-bottom:16px}
+section{margin-top:44px}
+#porte{max-width:460px;margin:9vh auto;padding:0 24px}
+#porte label{display:block;font-weight:700;margin:22px 0 6px}
+#porte input{width:100%;padding:13px;border:2px solid var(--noir);font-size:18px}
+#porte .btn{width:100%;margin-top:16px;padding:15px;font-size:17px}
+.erreur{margin-top:12px;padding:10px 12px;background:var(--rouge-fond);color:var(--rouge);font-weight:700;display:none}
+.demo{background:var(--orange);color:var(--noir);padding:10px 28px;font-weight:700;display:none}
+.tete{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.tete .actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+/* Chiffres */
+.chiffres{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;border:2px solid var(--noir);margin-top:26px}
+.chiffres>div{padding:20px;border-left:2px solid var(--noir)}
+.chiffres>div:first-child{border-left:0;background:var(--noir);color:var(--blanc)}
+.chiffres .n{font-size:54px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.chiffres>div:first-child .n{font-size:84px;color:var(--orange)}
+.chiffres .l{margin-top:8px;font-weight:700}
+.chiffres .d{font-size:13px;color:var(--texte2);margin-top:2px}
+.chiffres>div:first-child .d{color:#BDBDBD}
+.cible{margin-top:14px;height:10px;background:#3A3A3A;position:relative}
+.cible i{position:absolute;left:0;top:0;bottom:0;background:var(--orange)}
+.cible b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--blanc);left:85%}
+/* Sites */
+.site{display:grid;grid-template-columns:130px 1fr 190px;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--trait)}
+.site:last-child{border-bottom:1px solid var(--trait)}
+.site strong{font-size:17px}
+.barre{display:flex;height:26px;background:var(--gris)}
+.barre i{display:block;height:100%}
+.barre .m{background:var(--vert-c)}.barre .a{background:var(--orange)}.barre .r{background:var(--rouge-c)}
+.site .txt{font-size:13px;color:var(--texte2);text-align:right}
+.legende{display:flex;gap:18px;font-size:13px;margin-top:10px;flex-wrap:wrap}
+.legende span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--texte2);font-weight:400;padding:8px 10px;border-bottom:2px solid var(--noir);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--trait);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.taux{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.taux u{display:block;width:90px;height:8px;background:var(--gris);text-decoration:none}
+.taux u i{display:block;height:100%;background:var(--noir)}
+.taux.alerte u i{background:var(--rouge-c)}
+.etiq{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;background:var(--noir);color:var(--blanc);white-space:nowrap}
+.etiq.rouge{background:var(--rouge-fond);color:var(--rouge)}.etiq.vert{background:#E3F4E7;color:var(--vert)}.etiq.orange{background:#FFE4CC;color:#8A4100}.etiq.gris{background:var(--gris);color:var(--texte2)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.vide{padding:18px;background:var(--gris);color:var(--texte2)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.08em}
+.outil{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.outil label{display:block;font-size:13px;color:var(--texte2);margin-bottom:4px}
+.outil input,.outil select,textarea{padding:9px;border:2px solid var(--noir);background:var(--blanc)}
+textarea{width:100%;min-height:110px;margin-bottom:10px}
+#qr{display:flex;gap:26px;align-items:center;flex-wrap:wrap;border:2px solid var(--noir);padding:22px}
+#qr svg{width:190px;height:190px;display:block}
+#qr .lien{font-weight:700;word-break:break-all;font-size:17px}
+.note{font-size:13px;color:var(--texte2);margin-top:8px}
+.replie{max-height:420px;overflow:auto;border-bottom:1px solid var(--trait)}
+@media (max-width:860px){main{padding:18px}.chiffres{grid-template-columns:1fr 1fr}.chiffres>div:nth-child(3){border-left:0}.chiffres>div{border-top:2px solid var(--noir)}.chiffres>div:first-child{grid-column:1/-1;border-top:0}.deux{grid-template-columns:1fr}.site{grid-template-columns:1fr}.site .txt{text-align:left}h1{font-size:30px}}
+@media print{.bandeau .droite,.actions,.gestion,.btn{display:none!important}}
+</style>
+</head>
+<body>
+<div class="bandeau"><span class="carre"></span>Réflexe anti-arnaque<span style="font-weight:400;color:#BDBDBD">Espace responsable</span>
+  <div class="droite" id="barreDroite" style="display:none"><span id="maj"></span><button class="btn contour petit" id="btnActualiser">Actualiser</button><button class="btn contour petit" id="btnSortir">Se déconnecter</button></div>
+</div>
+<div class="demo" id="bandeauDemo">Données de démonstration : 36 agents simulés et les essais faits avec les codes DEMO. Aucun agent réel.</div>
+
+<div id="porte">
+  <h1 id="porteTitre">Espace responsable</h1>
+  <p class="sous" id="porteTexte" style="margin-top:10px">Saisissez le code responsable pour voir les résultats.</p>
+  <form id="formPorte" autocomplete="off">
+    <label for="mdp" id="mdpLabel">Code responsable</label>
+    <input type="password" id="mdp" required>
+    <div id="confirmeBloc" style="display:none"><label for="mdp2">Confirmez le code</label><input type="password" id="mdp2"></div>
+    <div class="erreur" id="errPorte" role="alert"></div>
+    <button class="btn" type="submit" id="btnPorte">Ouvrir</button>
+  </form>
+</div>
+
+<main id="app" style="display:none">
+  <div class="tete">
+    <div><h1 id="titre">Semaine 1</h1><p class="sous" id="sousTitre" style="margin:6px 0 0"></p></div>
+    <div class="actions">
+      <button class="btn" id="btnExcel">Exporter en Excel</button>
+      <button class="btn noir" id="btnImprimer">Imprimer</button>
+    </div>
+  </div>
+
+  <div class="chiffres" id="chiffres"></div>
+
+  <section>
+    <h2>Résultats par site</h2><p class="sous">Répartition des agents ayant terminé le quiz, par niveau.</p>
+    <div id="sites"></div>
+    <div class="legende"><span style="--c:var(--vert-c)">Maîtrise</span><span style="--c:var(--orange)">Acquis</span><span style="--c:var(--rouge-c)">À renforcer</span><span style="--c:var(--gris)">Pas encore fait</span></div>
+  </section>
+
+  <section>
+    <h2>Situations les plus ratées</h2><p class="sous">Au-dessus de 40 % d'échec, le problème vient souvent de la fiche ou de la question : à remonter avant de rebriefer.</p>
+    <div id="questions"></div>
+  </section>
+
+  <div class="deux">
+    <section>
+      <h2>Agents à rebriefer</h2><p class="sous">Niveau « À renforcer » : moins de 10 sur 12, ou un point essentiel manqué.</p>
+      <div id="rebrief"></div>
+    </section>
+    <section>
+      <h2>Signalements</h2><p class="sous">Sorties de l'écran, reprises et quiz fermés.</p>
+      <div id="signal"></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Tous les résultats de la semaine</h2><p class="sous" id="resSous"></p>
+    <div id="resultats" class="replie"></div>
+  </section>
+
+  <section id="evolution">
+    <h2>Évolution semaine après semaine</h2><p class="sous">Part des agents au niveau « Acquis » ou « Maîtrise ».</p>
+    <div id="campagnes"></div>
+  </section>
+
+  <div class="gestion" id="gestion">
+    <section>
+      <h2>Accès des agents</h2><p class="sous">Les agents scannent ce code, saisissent leur code personnel et font le quiz. Rien à installer.</p>
+      <div id="qr"><div id="qrImg"></div><div><div class="lien" id="qrLien"></div><p class="note">Affichez ce QR code en salle de pause ou envoyez le lien. Sans code personnel, la page ne montre aucune question.</p></div></div>
+    </section>
+
+    <section>
+      <h2>Quiz de la semaine</h2><p class="sous">Changer de semaine ouvre une nouvelle tentative à chaque agent.</p>
+      <div class="outil">
+        <div><label for="rCampagne">Nom de la semaine</label><input id="rCampagne" maxlength="40"></div>
+        <div><label for="rVariante">Variante de questions</label><select id="rVariante"><option value="1">Variante 1</option><option value="2">Variante 2</option><option value="3">Variante 3</option><option value="4">Variante 4</option></select></div>
+        <button class="btn noir" id="btnReglages">Enregistrer</button><span id="okReglages" class="note"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Agents et codes personnels</h2><p class="sous" id="agentsSous"></p>
+      <label for="liste" class="note" style="display:block;margin-bottom:6px">Ajouter des agents : une ligne par agent, au format « Nom Prénom ; Site ». Sites acceptés : Boutique, ADKontact, ISON. Un collage depuis Excel fonctionne aussi.</label>
+      <textarea id="liste" placeholder="OUEDRAOGO Awa ; Boutique&#10;SAWADOGO Issa ; ADKontact"></textarea>
+      <div class="outil"><div><label for="fichier">Ou déposez un fichier Excel ou CSV (colonne A : nom, colonne B : site)</label><input type="file" id="fichier" accept=".xlsx,.csv,.txt"></div><button class="btn contour" id="btnModele">Télécharger le modèle</button></div>
+      <div class="outil"><button class="btn noir" id="btnAjouter">Ajouter et créer les codes</button><button class="btn contour" id="btnCodes">Télécharger la liste des codes</button><span id="okAjout" class="note"></span></div>
+      <div id="agents" class="replie"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+'use strict';
+var API='https://tlizccllwxrfjltswnkt.supabase.co/rest/v1/rpc/';
+var CLE='sb_publishable_fDdyM5txZS08b6fpkAEVnQ_WTNnD4G_';
+var $=function(id){return document.getElementById(id)};
+var code=null, demo=false, creation=false, donnees=null, agents=[];
+if(/[?&]demo=1/.test(location.search))demo=true;
+
+function rpc(fn,args){
+  return fetch(API+fn,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','apikey':CLE,'Authorization':'Bearer '+CLE},body:JSON.stringify(args||{})})
+    .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()});
+}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=txt;return e}
+function pct(a,b){return b?Math.round(a*100/b):0}
+function duree(s){if(s===null||s===undefined)return '';s=Math.round(s);return Math.floor(s/60)+' min '+('0'+(s%60)).slice(-2)}
+function quand(d){if(!d)return '';var x=new Date(d);return x.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function tableau(cols,lignes,vide){
+  if(!lignes.length)return el('div','vide',vide);
+  var t=el('table'),h=el('tr');
+  cols.forEach(function(c){var th=el('th',c.num?'num':'',c.t);h.appendChild(th)});
+  var th=el('thead');th.appendChild(h);t.appendChild(th);
+  var b=el('tbody');
+  lignes.forEach(function(l){var tr=el('tr');cols.forEach(function(c){var td=el('td',c.num?'num':'');var v=c.f(l);if(v instanceof Node)td.appendChild(v);else td.textContent=(v===null||v===undefined)?'':v;tr.appendChild(td)});b.appendChild(tr)});
+  t.appendChild(b);return t;
+}
+function niveauEtiq(r){
+  if(r.statut==='en_cours')return el('span','etiq gris','En cours');
+  if(r.statut==='cloture')return el('span','etiq rouge','Quiz fermé');
+  return el('span','etiq '+(r.niveau==='Maîtrise'?'vert':r.niveau==='Acquis'?'orange':'rouge'),r.niveau);
+}
+function erreur(id,txt){var e=$(id);e.textContent=txt;e.style.display=txt?'block':'none'}
+
+/* ---------- Entrée ---------- */
+rpc('admin_etat').then(function(r){
+  if(!r.configure){
+    creation=true;
+    $('porteTitre').textContent='Créez le code responsable';
+    $('porteTexte').textContent='Première ouverture : choisissez le code qui protégera les résultats. Au moins 10 caractères. Il ne pourra pas être relu : notez-le en lieu sûr.';
+    $('mdpLabel').textContent='Nouveau code responsable';$('confirmeBloc').style.display='block';$('btnPorte').textContent='Créer le code et ouvrir';
+  }
+},function(){erreur('errPorte','Connexion impossible. Vérifiez le réseau et rechargez la page.')});
+
+$('formPorte').addEventListener('submit',function(ev){
+  ev.preventDefault();erreur('errPorte','');
+  var v=$('mdp').value;
+  if(creation){
+    if(v.length<10){erreur('errPorte','Le code doit compter au moins 10 caractères.');return}
+    if(v!==$('mdp2').value){erreur('errPorte','Les deux saisies sont différentes.');return}
+    rpc('admin_configurer',{p_code:v}).then(function(r){
+      if(r.ok){creation=false;entrer(v)}else erreur('errPorte',r.erreur==='deja_configure'?'Un code responsable existe déjà. Rechargez la page.':'Code refusé.');
+    },function(){erreur('errPorte','Connexion impossible.')});
+  }else entrer(v);
+});
+function entrer(v){
+  var estDemo=/^\s*demo/i.test(v);
+  if(estDemo)demo=true;
+  $('btnPorte').disabled=true;
+  rpc('admin_tableau',{p_code:v,p_demo:demo}).then(function(r){
+    $('btnPorte').disabled=false;
+    if(!r.ok){erreur('errPorte','Code refusé. Après 5 erreurs, l\'accès est bloqué 10 minutes.');return}
+    code=v;$('mdp').value='';$('mdp2').value='';
+    $('porte').style.display='none';$('app').style.display='block';$('barreDroite').style.display='flex';
+    $('gestion').style.display=estDemo?'none':'block';
+    afficher(r);if(!estDemo)chargerAgents();
+  },function(){$('btnPorte').disabled=false;erreur('errPorte','Connexion impossible.')});
+}
+function actualiser(){
+  rpc('admin_tableau',{p_code:code,p_demo:demo}).then(function(r){if(r.ok)afficher(r)});
+}
+$('btnActualiser').addEventListener('click',actualiser);
+$('btnSortir').addEventListener('click',function(){location.reload()});
+$('btnImprimer').addEventListener('click',function(){window.print()});
+
+/* ---------- Tableau de bord ---------- */
+function afficher(d){
+  donnees=d;var k=d.kpi,fin=k.maitrise+k.acquis+k.a_renforcer,reussite=pct(k.maitrise+k.acquis,fin);
+  $('bandeauDemo').style.display=demo?'block':'none';
+  $('titre').textContent=d.reglages.campagne;
+  $('sousTitre').textContent='Variante '+d.reglages.variante+' · '+d.reglages.secondes+' secondes par situation · quiz fermé après '+d.reglages.sorties_max+' sorties de l\'écran';
+  $('maj').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  $('rCampagne').value=d.reglages.campagne;$('rVariante').value=d.reglages.variante;
+  var c=$('chiffres');c.textContent='';
+  var a=el('div');a.appendChild(el('div','n',fin?reussite+' %':'–'));a.appendChild(el('div','l','des agents au niveau Acquis ou Maîtrise'));
+  a.appendChild(el('div','d','Objectif : 85 % en semaine 4'));var ci=el('div','cible');var i=el('i');i.style.width=Math.min(100,reussite)+'%';ci.appendChild(i);ci.appendChild(el('b'));a.appendChild(ci);c.appendChild(a);
+  [[pct(k.participants,k.inscrits)+' %','Participation',k.participants+' agents sur '+k.inscrits+(k.en_cours?' · '+k.en_cours+' en cours':'')],
+   [k.a_renforcer,'Agents à rebriefer',k.clotures?'dont '+k.clotures+' quiz fermé'+(k.clotures>1?'s':''):'Aucun quiz fermé'],
+   [k.duree_mediane_s!==null?duree(k.duree_mediane_s):'–','Durée médiane','Score moyen : '+(k.score_moyen!==null?Math.round(k.score_moyen)+' %':'–')]
+  ].forEach(function(x){var b=el('div');b.appendChild(el('div','n',x[0]));b.appendChild(el('div','l',x[1]));b.appendChild(el('div','d',x[2]));c.appendChild(b)});
+
+  var s=$('sites');s.textContent='';
+  d.sites.forEach(function(x){
+    var l=el('div','site'),tot=Math.max(x.inscrits,x.maitrise+x.acquis+x.a_renforcer,1),b=el('div','barre');
+    l.appendChild(el('strong','',x.site));
+    [['m',x.maitrise],['a',x.acquis],['r',x.a_renforcer]].forEach(function(p){var i=el('i',p[0]);i.style.width=(p[1]*100/tot)+'%';i.title=p[1];b.appendChild(i)});
+    l.appendChild(b);
+    var f=x.maitrise+x.acquis+x.a_renforcer;
+    l.appendChild(el('div','txt',f?pct(x.maitrise+x.acquis,f)+' % de réussite · '+x.participants+' sur '+x.inscrits+' ont participé':'Aucun quiz terminé sur '+x.inscrits+' agents'));
+    s.appendChild(l);
+  });
+
+  var q=$('questions');q.textContent='';
+  q.appendChild(tableau([
+    {t:'Situation',f:function(x){var w=el('div');w.appendChild(el('strong','',x.theme+' '));if(x.critique)w.appendChild(el('span','etiq','Point essentiel'));w.appendChild(el('div','',x.enonce));return w}},
+    {t:'Réponses',num:1,f:function(x){return x.reponses}},
+    {t:'Taux d\'échec',num:1,f:function(x){var w=el('div','taux'+(x.taux_echec>40?' alerte':''));if(x.taux_echec>40)w.appendChild(el('span','etiq rouge','À remonter'));
+       w.appendChild(el('strong','',Math.round(x.taux_echec)+' %'));var u=el('u'),i=el('i');i.style.width=Math.min(100,x.taux_echec)+'%';u.appendChild(i);w.appendChild(u);return w}}
+  ],d.questions.slice(0,8),'Aucune réponse pour le moment.'));
+
+  var r=$('rebrief');r.textContent='';
+  r.appendChild(tableau([
+    {t:'Agent',f:function(x){var w=el('div');w.appendChild(el('strong','',x.nom));w.appendChild(el('div','note',x.site));return w}},
+    {t:'Score',num:1,f:function(x){return x.score+' / '+x.nb}},
+    {t:'Points essentiels manqués',f:function(x){if(x.statut==='cloture')return el('span','etiq rouge','Quiz fermé');return (x.critiques_ratees||[]).join(', ')||'Aucun'}}
+  ],d.a_rebriefer,'Aucun agent à rebriefer cette semaine.'));
+
+  var g=$('signal');g.textContent='';
+  g.appendChild(tableau([
+    {t:'Agent',f:function(x){var w=el('div');w.appendChild(el('strong','',x.nom));w.appendChild(el('div','note',x.site+' · '+quand(x.debut)));return w}},
+    {t:'Sorties',num:1,f:function(x){return x.sorties}},
+    {t:'Reprises',num:1,f:function(x){return x.reprises}},
+    {t:'État',f:function(x){return niveauEtiq({statut:x.statut,niveau:x.statut==='termine'?'Terminé':''}).className.indexOf('rouge')>=0&&x.statut==='cloture'?el('span','etiq rouge','Quiz fermé'):el('span','etiq gris',x.statut==='en_cours'?'En cours':'Terminé')}}
+  ],d.signalements,'Aucun signalement cette semaine.'));
+
+  $('resSous').textContent=d.resultats.length+' quiz cette semaine.';
+  var t=$('resultats');t.textContent='';
+  var cols=[
+    {t:'Agent',f:function(x){return x.nom}},{t:'Site',f:function(x){return x.site}},
+    {t:'Début',f:function(x){return quand(x.debut)}},
+    {t:'Score',num:1,f:function(x){return x.score===null?'':x.score+' / '+x.nb}},
+    {t:'Niveau',f:niveauEtiq},
+    {t:'Points essentiels manqués',num:1,f:function(x){return x.erreurs_critiques}},
+    {t:'Sorties',num:1,f:function(x){return x.sorties}},
+    {t:'Durée',num:1,f:function(x){return duree(x.duree_s)}}];
+  if(!demo)cols.push({t:'',f:function(x){if(x.statut==='en_cours')return '';var b=el('button','btn contour petit','Autoriser un nouvel essai');
+      b.addEventListener('click',function(){if(!confirm('Annuler le résultat de '+x.nom+' et lui rouvrir le quiz de cette semaine ?'))return;
+        rpc('admin_autoriser_reprise',{p_code:code,p_session:x.session}).then(actualiser)});return b}});
+  t.appendChild(tableau(cols,d.resultats,'Aucun quiz pour le moment.'));
+
+  var cp=$('campagnes');cp.textContent='';
+  cp.appendChild(tableau([
+    {t:'Semaine',f:function(x){return x.campagne}},{t:'Variante',num:1,f:function(x){return x.variante}},
+    {t:'Quiz terminés',num:1,f:function(x){return x.participants}},
+    {t:'Réussite',num:1,f:function(x){var p=pct(x.reussite,x.participants),w=el('div','taux');w.appendChild(el('strong','',p+' %'));var u=el('u'),i=el('i');i.style.width=p+'%';i.style.background=p>=85?'var(--vert-c)':'var(--orange)';u.appendChild(i);w.appendChild(u);return w}},
+    {t:'Score moyen',num:1,f:function(x){return Math.round(x.score_moyen)+' %'}}
+  ],d.campagnes,'Aucune semaine terminée.'));
+}
+
+/* ---------- Gestion ---------- */
+function lienAgent(){return location.href.replace(/admin\.html.*$/,'').replace(/[?#].*$/,'')}
+function qr(){
+  var u=lienAgent();$('qrLien').textContent=u;
+  var s=document.createElement('script');s.src='lib/qrcode.js';
+  s.onload=function(){try{var q=window.qrcode(0,'M');q.addData(u);q.make();$('qrImg').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}};
+  document.head.appendChild(s);
+}
+function chargerAgents(){
+  qr();
+  rpc('admin_agents',{p_code:code,p_demo:false}).then(function(r){
+    if(!r.ok)return;agents=r.agents;
+    var fait=agents.filter(function(a){return a.fait}).length;
+    $('agentsSous').textContent=agents.length+' agents inscrits, dont '+fait+' ont fait le quiz de la semaine.';
+    var z=$('agents');z.textContent='';
+    z.appendChild(tableau([
+      {t:'Agent',f:function(a){return a.nom}},{t:'Site',f:function(a){return a.site}},
+      {t:'Code personnel',f:function(a){return el('span','code',a.code)}},
+      {t:'Quiz de la semaine',f:function(a){return el('span','etiq '+(a.fait?'vert':'gris'),a.fait?'Fait':'Pas encore')}},
+      {t:'',f:function(a){var b=el('button','btn contour petit',a.actif?'Désactiver':'Réactiver');
+        b.addEventListener('click',function(){rpc('admin_activer_agent',{p_code:code,p_agent:a.id,p_actif:!a.actif}).then(chargerAgents)});return b}}
+    ],agents,'Aucun agent inscrit. Ajoutez votre liste ci-dessus.'));
+  });
+}
+$('btnAjouter').addEventListener('click',function(){
+  var liste=[];
+  $('liste').value.split(/\r?\n/).forEach(function(l){var p=l.split(/[;\t]/);if(p.length<2){p=l.split(',')}
+    if(p.length>=2&&p[0].trim())liste.push({nom:p[0].trim(),site:p[p.length-1].trim()})});
+  if(!liste.length){$('okAjout').textContent='Aucune ligne au bon format.';return}
+  rpc('admin_ajouter_agents',{p_code:code,p_liste:liste}).then(function(r){
+    if(!r.ok){$('okAjout').textContent='Ajout refusé.';return}
+    $('okAjout').textContent=r.ajoutes+' agent'+(r.ajoutes>1?'s':'')+' ajouté'+(r.ajoutes>1?'s':'')+(r.rejets.length?' · '+r.rejets.length+' ligne(s) ignorée(s) : site non reconnu':'');
+    if(r.ajoutes)$('liste').value='';chargerAgents();actualiser();
+  });
+});
+$('btnReglages').addEventListener('click',function(){
+  var nom=$('rCampagne').value.trim();
+  if(donnees&&nom!==donnees.reglages.campagne&&!confirm('Passer à « '+nom+' » ? Chaque agent pourra refaire un quiz.'))return;
+  rpc('admin_reglages',{p_code:code,p_campagne:nom,p_variante:parseInt($('rVariante').value,10)}).then(function(r){
+    $('okReglages').textContent=r.ok?'Enregistré.':'Refusé : vérifiez le nom de la semaine.';if(r.ok){actualiser();chargerAgents()}});
+});
+
+/* ---------- Exports ---------- */
+function charger(src,test){return new Promise(function(ok,ko){if(test())return ok();var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+function telecharger(blob,nom){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function feuille(wb,nom,cols,lignes){
+  var ws=wb.addWorksheet(nom,{views:[{state:'frozen',ySplit:1}]});
+  ws.columns=cols.map(function(c){return {header:c[0],key:c[1],width:c[2]}});
+  lignes.forEach(function(l){ws.addRow(l)});
+  var h=ws.getRow(1);h.height=26;
+  h.eachCell(function(c){c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFF7900'}};c.font={name:'Arial',bold:true,size:10,color:{argb:'FF000000'}};c.alignment={vertical:'middle',wrapText:true};
+    c.border={bottom:{style:'thin',color:{argb:'FF000000'}}}});
+  ws.eachRow(function(r,n){if(n>1)r.eachCell(function(c){c.font={name:'Arial',size:10};c.alignment={vertical:'top',wrapText:true}})});
+  ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
+  return ws;
+}
+$('btnExcel').addEventListener('click',function(){
+  var b=$('btnExcel');b.disabled=true;b.textContent='Préparation…';
+  Promise.all([rpc('admin_export',{p_code:code,p_demo:demo}),charger('lib/exceljs.min.js',function(){return !!window.ExcelJS})]).then(function(x){
+    var d=x[0];if(!d.ok)throw new Error('refus');
+    var wb=new window.ExcelJS.Workbook(),k=donnees.kpi,fin=k.maitrise+k.acquis+k.a_renforcer;
+    var s=feuille(wb,'Synthèse',[['Indicateur','i',44],['Valeur','v',22]],[
+      {i:'Semaine en cours',v:donnees.reglages.campagne},{i:'Agents inscrits',v:k.inscrits},{i:'Agents ayant participé',v:k.participants},
+      {i:'Participation',v:pct(k.participants,k.inscrits)+' %'},{i:'Niveau Maîtrise',v:k.maitrise},{i:'Niveau Acquis',v:k.acquis},{i:'Niveau À renforcer',v:k.a_renforcer},
+      {i:'Part Acquis ou Maîtrise',v:pct(k.maitrise+k.acquis,fin)+' %'},{i:'Quiz fermés pour sorties de l\'écran',v:k.clotures},
+      {i:'Score moyen',v:k.score_moyen!==null?Math.round(k.score_moyen)+' %':''},{i:'Export du',v:new Date().toLocaleString('fr-FR')}]);
+    if(demo)s.addRow({i:'Attention',v:'Données de démonstration'});
+    var nv=feuille(wb,'Résultats par agent',[['Semaine','campagne',14],['Variante','variante',10],['Agent','nom',30],['Site','site',14],['Statut','statut',12],['Score','score',8],['Sur','nb',6],['Niveau','niveau',14],
+      ['Points essentiels manqués','erreurs_critiques',16],['Sorties de l\'écran','sorties',12],['Reprises','reprises',10],['Début','debut',18],['Durée (s)','duree_s',10]],
+      d.resultats.map(function(r){r=Object.assign({},r);r.debut=quand(r.debut);r.statut={termine:'Terminé',cloture:'Fermé',en_cours:'En cours'}[r.statut]||r.statut;return r}));
+    nv.eachRow(function(r,n){if(n<2)return;var c=r.getCell(8),v=c.value;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:v==='Maîtrise'?'FFDDF2DC':v==='Acquis'?'FFFFE4CC':v?'FFFBD9D3':'FFFFFFFF'}}});
+    feuille(wb,'Détail des réponses',[['Semaine','campagne',14],['Agent','nom',28],['Site','site',14],['Question','question',10],['Thème','theme',28],['Point essentiel','critique',12],['Correct','correct',10],
+      ['Hors délai','hors_delai',10],['Temps (s)','duree_s',10],['Réponse choisie','reponse_choisie',50],['Bonne réponse','bonne_reponse',50]],
+      d.reponses.map(function(r){r=Object.assign({},r);r.critique=r.critique?'Oui':'Non';r.correct=r.correct?'Oui':'Non';r.hors_delai=r.hors_delai?'Oui':'Non';return r}));
+    feuille(wb,'Questions',[['Question','question',10],['Thème','theme',28],['Point essentiel','critique',12],['Énoncé','enonce',80],['Réponses','reponses',10],['Échecs','echecs',10],['Taux d\'échec (%)','taux_echec',14]],
+      d.questions.map(function(r){r=Object.assign({},r);r.critique=r.critique?'Oui':'Non';return r}));
+    return wb.xlsx.writeBuffer();
+  }).then(function(buf){
+    telecharger(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Quiz_anti-arnaque_'+donnees.reglages.campagne.replace(/[^A-Za-z0-9]+/g,'_')+(demo?'_demo':'')+'.xlsx');
+  }).catch(function(){alert('Export impossible. Vérifiez la connexion et réessayez.')}).then(function(){b.disabled=false;b.textContent='Exporter en Excel'});
+});
+$('btnModele').addEventListener('click',function(){
+  telecharger(new Blob(['\ufeffNom et prénom;Site\r\nOUEDRAOGO Awa;Boutique\r\nSAWADOGO Issa;ADKontact\r\nKABORE Fatou;ISON\r\n'],{type:'text/csv;charset=utf-8'}),'Modele_liste_agents.csv');
+});
+$('fichier').addEventListener('change',function(){
+  var f=this.files[0],zone=$('liste');if(!f)return;
+  function poser(lignes){var ok=lignes.filter(function(l){return l[0]&&l[1]&&!/^nom/i.test(String(l[0]).trim())});
+    zone.value=ok.map(function(l){return String(l[0]).trim()+' ; '+String(l[1]).trim()}).join('\n');
+    $('okAjout').textContent=ok.length+' ligne'+(ok.length>1?'s':'')+' lue'+(ok.length>1?'s':'')+' dans le fichier. Vérifiez, puis cliquez sur « Ajouter et créer les codes ».'}
+  if(/\.xlsx$/i.test(f.name)){
+    charger('lib/exceljs.min.js',function(){return !!window.ExcelJS}).then(function(){return f.arrayBuffer()})
+      .then(function(buf){var wb=new window.ExcelJS.Workbook();return wb.xlsx.load(buf).then(function(){var ws=wb.worksheets[0],l=[];
+        ws.eachRow(function(r){l.push([r.getCell(1).text,r.getCell(2).text])});poser(l)})})
+      .catch(function(){$('okAjout').textContent='Fichier illisible. Utilisez le modèle, ou collez la liste dans la zone ci-dessus.'});
+  }else{
+    f.text().then(function(t){poser(t.replace(/^\ufeff/,'').split(/\r?\n/).map(function(l){var p=l.split(/[;\t]/);if(p.length<2)p=l.split(',');return [p[0],p[p.length-1]]}))});
+  }
+});
+$('btnCodes').addEventListener('click',function(){
+  var l=['Agent;Site;Code personnel'].concat(agents.map(function(a){return a.nom+';'+a.site+';'+a.code}));
+  telecharger(new Blob(['\ufeff'+l.join('\r\n')],{type:'text/csv;charset=utf-8'}),'Codes_agents_quiz.csv');
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Réflexe anti-arnaque</title>
+<style>
+:root{--noir:#000;--blanc:#fff;--orange:#FF7900;--gris:#F2F2F2;--trait:#CCC;--texte2:#595959;--vert:#1B8A3C;--vert-fond:#E3F4E7;--rouge:#C2330F;--rouge-fond:#FBE6E0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--blanc);color:var(--noir);font-size:17px;line-height:1.4;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.ecran{display:none;min-height:100%;flex-direction:column}
+.ecran.actif{display:flex}
+.bandeau{background:var(--noir);color:var(--blanc);padding:14px 20px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.carre{width:14px;height:14px;background:var(--orange);flex:none}
+.bandeau .reseau{margin-left:auto;font-weight:400;font-size:13px;color:#BBB;display:none}
+body.horsligne .bandeau .reseau{display:block;color:var(--orange)}
+.corps{padding:28px 20px 32px;max-width:560px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column}
+h1{font-size:34px;line-height:1.08;letter-spacing:-.02em;font-weight:700}
+h2{font-size:20px;line-height:1.2;font-weight:700}
+p.intro{margin-top:14px;color:var(--texte2)}
+.sombre{background:var(--noir);color:var(--blanc)}
+.sombre p.intro{color:#C8C8C8}
+label{display:block;font-weight:700;margin:28px 0 8px;font-size:15px}
+input[type=text]{width:100%;font:700 26px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:16px 14px;border:2px solid var(--noir);
+  border-radius:0;background:var(--blanc);color:var(--noir);-webkit-user-select:text;user-select:text}
+.sombre input[type=text]{border-color:var(--blanc)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.btn{display:block;width:100%;background:var(--orange);color:var(--noir);font-weight:700;font-size:18px;padding:17px 18px;margin-top:18px;text-align:center}
+.btn:disabled{background:#555;color:#999;cursor:default}
+.btn.contour{background:none;border:2px solid var(--noir)}
+.erreur{margin-top:14px;padding:12px 14px;background:var(--rouge-fond);color:var(--rouge);font-weight:700;font-size:15px;display:none}
+.sombre .erreur{background:#3A1208;color:#FF9C80}
+.regles{list-style:none;margin-top:26px}
+.regles li{display:flex;gap:14px;padding:16px 0;border-top:1px solid #333}
+.regles li:last-child{border-bottom:1px solid #333}
+.regles strong{display:block;font-size:17px}
+.regles span{color:#C8C8C8;font-size:15px}
+.regles .n{font-size:28px;font-weight:700;color:var(--orange);line-height:1;min-width:58px}
+.pied{margin-top:auto;padding-top:26px;font-size:13px;color:var(--texte2)}
+.sombre .pied{color:#8A8A8A}
+
+/* Quiz */
+#quiz .haut{background:var(--noir);color:var(--blanc);padding:14px 20px 22px}
+#quiz .haut .dedans,#quiz .bas{max-width:560px;margin:0 auto;width:100%}
+.mosaique{display:flex;gap:4px}
+.mosaique i{flex:1;height:10px;background:#3A3A3A}
+.mosaique i.ok{background:#3DBE61}.mosaique i.ko{background:#F0522A}.mosaique i.att{background:#9A9A9A}.mosaique i.ici{background:var(--orange)}
+.ligne{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:14px;color:#C8C8C8}
+.ligne b{color:var(--blanc);font-size:15px}
+#chrono{font-variant-numeric:tabular-nums;font-weight:700;color:var(--blanc);font-size:22px}
+#chrono.fin{color:var(--orange)}
+.jauge{height:6px;background:#3A3A3A;margin-top:8px}
+.jauge div{height:100%;background:var(--orange);width:100%;transform-origin:left}
+#enonce{font-size:21px;line-height:1.25;font-weight:700;margin-top:18px;letter-spacing:-.01em}
+#quiz .bas{padding:16px 20px 28px;flex:1;display:flex;flex-direction:column}
+.choix{display:block;width:100%;text-align:left;border:2px solid var(--noir);padding:14px 14px;margin-top:10px;font-size:16.5px;line-height:1.3;background:var(--blanc);min-height:58px}
+.choix:first-child{margin-top:0}
+.choix.pris{background:var(--noir);color:var(--blanc)}
+.choix.bon{background:var(--vert-fond);border-color:var(--vert);color:var(--noir);font-weight:700}
+.choix.faux{background:var(--rouge-fond);border-color:var(--rouge);color:var(--noir)}
+.choix:disabled{cursor:default}
+.choix.eteint{border-color:var(--trait);color:#8A8A8A}
+#retour{display:none;margin-top:16px;padding:14px;border-left:6px solid var(--noir);background:var(--gris)}
+#retour.ok{border-color:var(--vert)}#retour.ko{border-color:var(--rouge)}
+#retour h2{font-size:18px}#retour p{margin-top:6px;font-size:15.5px}
+#serie{display:none;margin-top:8px;font-size:14px;font-weight:700;color:var(--vert)}
+#suivant{display:none}
+
+/* Résultat */
+#resultat .tete{background:var(--noir);color:var(--blanc);padding:26px 20px 30px}
+#resultat .tete .dedans{max-width:560px;margin:0 auto}
+#resultat .score{font-size:76px;font-weight:700;line-height:.95;letter-spacing:-.04em;margin-top:18px}
+#resultat .score small{font-size:30px;color:#9A9A9A;letter-spacing:0}
+#niveau{display:inline-block;margin-top:14px;padding:6px 12px;font-weight:700;font-size:17px;background:var(--orange);color:var(--noir)}
+#niveau.vert{background:#3DBE61}#niveau.rouge{background:#F0522A;color:var(--noir)}
+#resultat .mosaique{margin-top:22px}#resultat .mosaique i{height:14px}
+.revue{margin-top:8px}
+.revue article{border-top:1px solid var(--trait);padding:16px 0}
+.revue .q{font-weight:700}
+.revue .r{margin-top:8px;font-size:15.5px}
+.revue .r b{display:block;font-size:13px;color:var(--texte2);font-weight:400}
+.revue .pq{margin-top:8px;font-size:15px;color:var(--texte2)}
+.etiq{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 7px;margin-bottom:6px;background:var(--rouge-fond);color:var(--rouge)}
+.etiq.crit{background:var(--noir);color:var(--blanc);margin-left:4px}
+.etiq.ok{background:var(--vert-fond);color:var(--vert)}
+
+/* Voiles */
+#voile{position:fixed;inset:0;background:var(--noir);color:var(--blanc);z-index:50;display:none;align-items:center;justify-content:center;padding:28px}
+#voile.actif{display:flex}
+#voile .boite{max-width:440px;width:100%}
+#voile h1{font-size:30px}
+#voile .compte{font-size:64px;font-weight:700;color:var(--orange);line-height:1;margin:18px 0 6px}
+#filigrane{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;display:none}
+#filigrane span{position:absolute;white-space:nowrap;font-size:13px;font-weight:700;color:rgba(128,128,128,.17);transform:rotate(-24deg)}
+body.cache #quiz{filter:blur(18px)}
+@media print{body{display:none}}
+@media (prefers-reduced-motion:no-preference){
+  .choix{transition:background-color .12s,color .12s}
+  #retour.montre{animation:pose .22s ease-out}
+  @keyframes pose{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+}
+@media (min-width:700px){h1{font-size:42px}#enonce{font-size:24px}}
+</style>
+</head>
+<body>
+
+<!-- Identification -->
+<section class="ecran sombre actif" id="accueil">
+  <div class="bandeau"><span class="carre"></span>Réflexe anti-arnaque<span class="reseau">Hors connexion</span></div>
+  <div class="corps">
+    <h1>Un client vient de se faire arnaquer. Que faites-vous ?</h1>
+    <p class="intro">Des situations réelles, 45 secondes chacune. Saisissez votre code personnel pour commencer.</p>
+    <form id="formCode" autocomplete="off">
+      <label for="code">Votre code personnel</label>
+      <input type="text" id="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" required>
+      <div class="erreur" id="errCode" role="alert"></div>
+      <button class="btn" id="btnCode" type="submit">Continuer</button>
+    </form>
+    <p class="pied">Quiz hebdomadaire sur la prise en charge des clients victimes d'arnaques Orange Money. Usage interne.</p>
+  </div>
+</section>
+
+<!-- Consignes -->
+<section class="ecran sombre" id="consignes">
+  <div class="bandeau"><span class="carre"></span>Réflexe anti-arnaque<span class="reseau">Hors connexion</span></div>
+  <div class="corps">
+    <h1 id="bonjour">Bonjour</h1>
+    <p class="intro" id="campagne"></p>
+    <ul class="regles">
+      <li><span class="n" id="rSec">45 s</span><div><strong>par situation</strong><span>Sans réponse à la fin du temps, la situation est comptée fausse.</span></div></li>
+      <li><span class="n" id="rSort">2</span><div><strong>sorties de l'écran, et le quiz se ferme</strong><span>Restez sur cette page : pas d'autre application, pas d'autre onglet.</span></div></li>
+      <li><span class="n">1</span><div><strong>seule tentative</strong><span>La correction s'affiche après chaque réponse.</span></div></li>
+    </ul>
+    <button class="btn" id="btnGo" type="button">Commencer le quiz</button>
+    <p class="pied">Si le réseau coupe, continuez : vos réponses sont gardées sur ce téléphone et envoyées dès que la connexion revient.</p>
+  </div>
+</section>
+
+<!-- Quiz -->
+<section class="ecran" id="quiz">
+  <div class="haut"><div class="dedans">
+    <div class="mosaique" id="mosaique" aria-hidden="true"></div>
+    <div class="ligne"><span>Situation <b id="num">1</b> sur <b id="total">12</b></span><span id="chrono" aria-live="off">45</span></div>
+    <div class="jauge"><div id="jauge"></div></div>
+    <p id="enonce"></p>
+  </div></div>
+  <div class="bas">
+    <div id="lesChoix"></div>
+    <div id="retour" role="status" aria-live="polite"><h2 id="retourTitre"></h2><p id="retourTexte"></p><div id="serie"></div></div>
+    <button class="btn" id="suivant" type="button">Situation suivante</button>
+  </div>
+</section>
+
+<!-- Envoi -->
+<section class="ecran sombre" id="envoi">
+  <div class="bandeau"><span class="carre"></span>Réflexe anti-arnaque<span class="reseau">Hors connexion</span></div>
+  <div class="corps">
+    <h1>Envoi de vos réponses</h1>
+    <p class="intro" id="envoiTexte">Un instant, votre résultat arrive.</p>
+    <p class="pied">Ne fermez pas cette page. Vos réponses sont gardées sur ce téléphone et partent dès que le réseau revient.</p>
+  </div>
+</section>
+
+<!-- Résultat -->
+<section class="ecran" id="resultat">
+  <div class="tete"><div class="dedans">
+    <div class="bandeau" style="padding:0"><span class="carre"></span>Réflexe anti-arnaque</div>
+    <div class="score"><span id="score">0</span><small> / <span id="scoreNb">12</span></small></div>
+    <div id="niveau"></div>
+    <div class="mosaique" id="mosaiqueFin" aria-hidden="true"></div>
+  </div></div>
+  <div class="corps">
+    <h2 id="verdict"></h2>
+    <p class="intro" id="verdictTexte"></p>
+    <div class="revue" id="revue"></div>
+    <button class="btn contour" id="btnRefaire" type="button" style="display:none">Refaire un essai de démonstration</button>
+    <p class="pied">Vous pouvez fermer cette page. Votre résultat est enregistré.</p>
+  </div>
+</section>
+
+<!-- Message simple (déjà fait, quiz fermé) -->
+<section class="ecran sombre" id="message">
+  <div class="bandeau"><span class="carre"></span>Réflexe anti-arnaque</div>
+  <div class="corps">
+    <h1 id="msgTitre"></h1>
+    <p class="intro" id="msgTexte"></p>
+    <p class="pied" id="msgPied"></p>
+  </div>
+</section>
+
+<div id="voile" role="alertdialog" aria-modal="true" aria-labelledby="voileTitre">
+  <div class="boite">
+    <h1 id="voileTitre">Vous avez quitté le quiz</h1>
+    <div class="compte" id="voileCompte">1 / 2</div>
+    <p class="intro" id="voileTexte"></p>
+    <button class="btn" id="voileBtn" type="button">Je reste sur le quiz</button>
+  </div>
+</div>
+<div id="filigrane" aria-hidden="true"></div>
+
+<script>
+(function(){
+'use strict';
+var API='https://tlizccllwxrfjltswnkt.supabase.co/rest/v1/rpc/';
+var CLE='sb_publishable_fDdyM5txZS08b6fpkAEVnQ_WTNnD4G_';
+var STOCK='reflexe.v1';
+var $=function(id){return document.getElementById(id)};
+var st=null, tic=null, attentes={}, pompe=false, relance=null;
+
+/* ---------- Réseau ---------- */
+function rpc(fn,args,delai){
+  var ctl=new AbortController(), t=setTimeout(function(){ctl.abort()},delai||12000);
+  return fetch(API+fn,{method:'POST',signal:ctl.signal,cache:'no-store',
+    headers:{'Content-Type':'application/json','apikey':CLE,'Authorization':'Bearer '+CLE},body:JSON.stringify(args||{})})
+  .then(function(r){clearTimeout(t);
+    if(r.ok) return r.json();
+    var e=new Error('http '+r.status); e.definitif=(r.status>=400&&r.status<500&&r.status!==408&&r.status!==429); throw e;},
+    function(e){clearTimeout(t); throw e;});
+}
+function horsLigne(v){document.body.classList.toggle('horsligne',!!v)}
+function sauver(){try{if(st)localStorage.setItem(STOCK,JSON.stringify(st));else localStorage.removeItem(STOCK)}catch(e){}}
+function charger(){try{var s=localStorage.getItem(STOCK);return s?JSON.parse(s):null}catch(e){return null}}
+
+/* File d'envoi : les réponses partent dans l'ordre, et repartent tant que le réseau n'a pas répondu. */
+function pousser(fn,args){var id=String(Date.now())+Math.random().toString(36).slice(2,7);
+  st.file.push({id:id,fn:fn,args:args});sauver();
+  var p=new Promise(function(res){attentes[id]=res});pomper();return p}
+function pomper(){
+  if(pompe||!st||!st.file.length)return;
+  pompe=true;clearTimeout(relance);
+  var op=st.file[0];
+  rpc(op.fn,op.args).then(function(res){
+    horsLigne(false);traiter(op,res);
+  },function(e){
+    if(e&&e.definitif){traiter(op,{ok:false,erreur:'rejet'});return}
+    horsLigne(true);pompe=false;relance=setTimeout(pomper,3500);
+  });
+}
+function traiter(op,res){
+  if(!st){pompe=false;return}
+  st.file.shift();
+  if(op.fn==='quiz_answer'&&res&&res.ok){st.corr[op.args.p_idx]={c:res.correct,b:res.bonne_pos,pq:res.pourquoi,x:res.choisi}}
+  if(res&&(res.statut==='cloture'||res.erreur==='cloture')&&st.phase!=='fini'){st.ferme=true}
+  sauver();pompe=false;
+  if(attentes[op.id]){attentes[op.id](res);delete attentes[op.id]}
+  if(st&&st.ferme&&st.phase!=='ferme'&&st.phase!=='fini')fermer();
+  pomper();
+}
+window.addEventListener('online',function(){horsLigne(false);pomper()});
+window.addEventListener('offline',function(){horsLigne(true)});
+
+/* ---------- Écrans ---------- */
+function montrer(id){
+  ['accueil','consignes','quiz','envoi','resultat','message'].forEach(function(e){$(e).classList.toggle('actif',e===id)});
+  $('filigrane').style.display=(id==='quiz')?'block':'none';
+  window.scrollTo(0,0);
+}
+function message(titre,texte,pied){$('msgTitre').textContent=titre;$('msgTexte').textContent=texte;$('msgPied').textContent=pied||'';montrer('message')}
+function filigrane(){
+  var f=$('filigrane'),h=new Date(),txt=st.nom+'  '+h.toLocaleDateString('fr-FR')+' '+h.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  f.textContent='';
+  for(var y=0;y<9;y++)for(var x=0;x<3;x++){var s=document.createElement('span');s.textContent=txt;s.style.top=(y*13-4)+'%';s.style.left=(x*42-12+(y%2)*16)+'%';f.appendChild(s)}
+}
+function mosaique(el,ici){
+  el.textContent='';
+  for(var i=0;i<st.q.length;i++){var c=document.createElement('i'),k=st.corr[i];
+    if(k)c.className=k.c?'ok':'ko';else if(st.faites.indexOf(i)>=0)c.className='att';else if(i===ici)c.className='ici';
+    el.appendChild(c)}
+}
+
+/* ---------- Identification ---------- */
+$('formCode').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var code=$('code').value.trim(),err=$('errCode'),b=$('btnCode');
+  if(!code)return;
+  err.style.display='none';b.disabled=true;b.textContent='Vérification…';
+  rpc('quiz_start',{p_code:code},15000).then(function(r){
+    b.disabled=false;b.textContent='Continuer';
+    if(r.ok){
+      st={session:r.session,nom:r.nom,site:r.site,demo:r.demo,campagne:r.campagne,sec:r.secondes,max:r.sorties_max,sorties:r.sorties,
+          q:r.questions,idx:-1,phase:'consignes',faites:r.repondues||[],corr:{},choix:{},file:[],serie:0,fin:0,absent:false,ferme:false};
+      sauver();consignes();
+    }else if(r.erreur==='deja_fait'){
+      message(r.statut==='cloture'?'Votre quiz de cette semaine est fermé':'Vous avez déjà fait le quiz de cette semaine',
+        (r.nom||'')+', votre résultat est enregistré : '+r.score+' sur '+r.nb+', niveau « '+r.niveau+' ».','Le prochain quiz arrive la semaine prochaine.');
+    }else if(r.erreur==='pas_de_quiz'){
+      err.textContent='Aucun quiz n\'est ouvert pour le moment.';err.style.display='block';
+    }else{
+      err.textContent='Code inconnu. Vérifiez les 6 caractères remis par votre superviseur.';err.style.display='block';
+    }
+  },function(){
+    b.disabled=false;b.textContent='Continuer';
+    err.textContent='Connexion impossible. Vérifiez le réseau, puis appuyez de nouveau sur Continuer.';err.style.display='block';
+  });
+});
+function consignes(){
+  $('bonjour').textContent='Bonjour '+st.nom.split(' ')[0];
+  $('campagne').textContent=st.campagne+'. '+st.q.length+' situations, environ '+Math.round(st.q.length*0.5)+' minutes.';
+  $('rSec').textContent=st.sec+' s';$('rSort').textContent=st.max;
+  montrer('consignes');
+}
+$('btnGo').addEventListener('click',function(){st.phase='q';filigrane();suivante()});
+
+/* ---------- Questions ---------- */
+function suivante(){
+  var i=st.idx+1;
+  while(i<st.q.length&&st.faites.indexOf(i)>=0)i++;
+  if(i>=st.q.length){terminer();return}
+  st.idx=i;st.phase='q';st.fin=Date.now()+st.sec*1000;sauver();afficher();
+}
+function afficher(){
+  var q=st.q[st.idx],box=$('lesChoix');
+  $('num').textContent=st.idx+1;$('total').textContent=st.q.length;$('enonce').textContent=q.e;
+  mosaique($('mosaique'),st.idx);
+  box.textContent='';
+  q.o.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.className='choix';b.textContent=t;
+    b.addEventListener('click',function(){repondre(i)});box.appendChild(b)});
+  $('retour').style.display='none';$('retour').className='';$('suivant').style.display='none';$('serie').style.display='none';
+  montrer('quiz');lancerChrono();
+}
+function lancerChrono(){
+  clearInterval(tic);
+  var total=st.sec*1000;
+  function maj(){
+    if(!st||st.phase!=='q'){clearInterval(tic);return}
+    var reste=st.fin-Date.now();
+    if(reste<=0){clearInterval(tic);$('chrono').textContent='0';$('jauge').style.transform='scaleX(0)';repondre(-1);return}
+    var s=Math.ceil(reste/1000);$('chrono').textContent=s;$('chrono').classList.toggle('fin',s<=10);
+    $('jauge').style.transform='scaleX('+Math.max(0,reste/total)+')';
+  }
+  maj();tic=setInterval(maj,200);
+}
+function repondre(pos){
+  if(!st||st.phase!=='q')return;
+  clearInterval(tic);
+  var idx=st.idx,ms=Math.max(0,st.sec*1000-(st.fin-Date.now())),btns=$('lesChoix').children;
+  st.phase='r';st.faites.push(idx);st.choix[idx]={p:pos,ms:Math.round(ms)};sauver();
+  for(var i=0;i<btns.length;i++){btns[i].disabled=true;if(i===pos)btns[i].classList.add('pris')}
+  var attente=pousser('quiz_answer',{p_session:st.session,p_idx:idx,p_pos:pos,p_ms:Math.round(ms)});
+  Promise.race([attente,new Promise(function(r){setTimeout(function(){r(null)},4500)})]).then(function(res){
+    if(!st||st.idx!==idx||st.phase!=='r')return;
+    corriger(idx,pos,res&&res.ok?res:null);
+  });
+}
+function corriger(idx,pos,res){
+  var btns=$('lesChoix').children,ret=$('retour'),i;
+  if(res){
+    for(i=0;i<btns.length;i++){btns[i].classList.remove('pris');
+      if(i===res.bonne_pos)btns[i].classList.add('bon');else if(i===pos)btns[i].classList.add('faux');else btns[i].classList.add('eteint')}
+    ret.className=(res.correct?'ok':'ko')+' montre';
+    $('retourTitre').textContent=res.correct?'Bonne réponse':(pos<0?'Temps écoulé':'Ce n\'est pas la bonne conduite');
+    $('retourTexte').textContent=res.pourquoi||'';
+    st.serie=res.correct?st.serie+1:0;
+    if(res.correct&&st.serie>=3){$('serie').textContent=st.serie+' bonnes réponses d\'affilée';$('serie').style.display='block'}
+    if(navigator.vibrate)try{navigator.vibrate(res.correct?30:[40,60,40])}catch(e){}
+  }else{
+    ret.className='montre';
+    $('retourTitre').textContent=pos<0?'Temps écoulé':'Réponse enregistrée';
+    $('retourTexte').textContent='Le réseau est lent. Continuez : la correction de cette situation s\'affichera à la fin.';
+  }
+  ret.style.display='block';
+  mosaique($('mosaique'),-1);
+  var reste=false;for(i=idx+1;i<st.q.length;i++)if(st.faites.indexOf(i)<0)reste=true;
+  $('suivant').textContent=reste?'Situation suivante':'Voir mon résultat';
+  $('suivant').style.display='block';sauver();
+  $('suivant').scrollIntoView({block:'nearest'});
+}
+$('suivant').addEventListener('click',function(){if(st&&st.phase==='r')suivante()});
+
+/* ---------- Fin ---------- */
+function terminer(){
+  st.phase='envoi';sauver();clearInterval(tic);montrer('envoi');finir(0);
+}
+function finir(essai){
+  if(!st)return;
+  if(st.file.length){
+    $('envoiTexte').textContent=document.body.classList.contains('horsligne')?'Pas de réseau pour le moment. L\'envoi reprend tout seul.':'Un instant, votre résultat arrive.';
+    pomper();setTimeout(function(){finir(essai)},1200);return;
+  }
+  rpc('quiz_finish',{p_session:st.session},15000).then(function(r){
+    horsLigne(false);
+    if(r.ok){resultat(r);return}
+    if(r.erreur==='incomplet'&&essai<3){
+      (r.manquantes||[]).forEach(function(i){var c=st.choix[i]||{p:-1,ms:st.sec*1000};
+        pousser('quiz_answer',{p_session:st.session,p_idx:i,p_pos:c.p,p_ms:c.ms})});
+      setTimeout(function(){finir(essai+1)},800);return;
+    }
+    message('Résultat indisponible','Vos réponses sont enregistrées, mais le résultat ne peut pas s\'afficher.','Prévenez votre superviseur.');
+  },function(){horsLigne(true);$('envoiTexte').textContent='Pas de réseau pour le moment. L\'envoi reprend tout seul.';setTimeout(function(){finir(essai)},3500)});
+}
+function resultat(r){
+  var demo=st.demo;
+  st.phase='fini';
+  $('score').textContent=r.score;$('scoreNb').textContent=r.nb;
+  var n=$('niveau');n.textContent=r.statut==='cloture'?'Quiz fermé':r.niveau;
+  n.className=r.niveau==='Maîtrise'?'vert':(r.niveau==='Acquis'?'':'rouge');
+  var m=$('mosaiqueFin');m.textContent='';
+  (r.revue||[]).forEach(function(x){var c=document.createElement('i');c.className=x.ok?'ok':'ko';m.appendChild(c)});
+  var v=$('verdict'),t=$('verdictTexte');
+  if(r.statut==='cloture'){v.textContent='Le quiz s\'est fermé après '+r.sorties+' sorties de l\'écran';t.textContent='Les situations sans réponse sont comptées fausses. Votre superviseur est informé.'}
+  else if(r.niveau==='Maîtrise'){v.textContent='Vous maîtrisez la conduite à tenir';t.textContent=r.score===r.nb?'Aucune erreur. Vos réflexes protègent le client et l\'entreprise.':'Une seule erreur, et aucune sur les points essentiels.'}
+  else if(r.niveau==='Acquis'){v.textContent='Les réflexes essentiels sont là';t.textContent='Relisez les situations ci-dessous pour viser le sans-faute la semaine prochaine.'}
+  else{v.textContent=r.erreurs_critiques>0?'Un point essentiel est à revoir':'Plusieurs conduites sont à revoir';
+    t.textContent=r.erreurs_critiques>0?'Vous avez manqué '+r.erreurs_critiques+' situation'+(r.erreurs_critiques>1?'s':'')+' où l\'erreur coûte cher au client ou à l\'entreprise. Votre superviseur reviendra vers vous.':'Relisez les corrections ci-dessous. Votre superviseur reviendra vers vous.'}
+  var box=$('revue');box.textContent='';
+  var liste=(r.revue||[]).filter(function(x){return !x.ok});
+  if(liste.length){var h=document.createElement('h2');h.style.marginTop='26px';h.textContent='À revoir';box.appendChild(h)}
+  liste.forEach(function(x){
+    var a=document.createElement('article'),e;
+    e=document.createElement('span');e.className='etiq';e.textContent=x.theme||'À revoir';a.appendChild(e);
+    if(x.critique){e=document.createElement('span');e.className='etiq crit';e.textContent='Point essentiel';a.appendChild(e)}
+    e=document.createElement('p');e.className='q';e.textContent=x.e;a.appendChild(e);
+    e=document.createElement('p');e.className='r';var b=document.createElement('b');b.textContent='Votre réponse';e.appendChild(b);e.appendChild(document.createTextNode(x.choisi||'Pas de réponse'));a.appendChild(e);
+    e=document.createElement('p');e.className='r';b=document.createElement('b');b.textContent='La bonne conduite';e.appendChild(b);e.appendChild(document.createTextNode(x.bonne));a.appendChild(e);
+    e=document.createElement('p');e.className='pq';e.textContent=x.pourquoi||'';a.appendChild(e);
+    box.appendChild(a);
+  });
+  $('btnRefaire').style.display=demo?'block':'none';
+  st=null;sauver();montrer('resultat');
+}
+$('btnRefaire').addEventListener('click',function(){$('code').value='';montrer('accueil')});
+function fermer(){
+  clearInterval(tic);$('voile').classList.remove('actif');document.body.classList.remove('cache');
+  st.phase='ferme';st.ferme=true;sauver();
+  montrer('envoi');$('envoiTexte').textContent='Le quiz se ferme.';
+  (function attendre(){
+    if(!st)return;
+    if(st.file.length){pomper();setTimeout(attendre,1200);return}
+    rpc('quiz_finish',{p_session:st.session},15000).then(function(r){if(r.ok)resultat(r);else{st=null;sauver();message('Quiz fermé','Vous avez quitté l\'écran trop de fois.','Votre superviseur est informé.')}},
+      function(){setTimeout(attendre,3500)});
+  })();
+}
+
+/* ---------- Sorties de l'écran ---------- */
+function enJeu(){return st&&(st.phase==='q'||st.phase==='r')}
+function sortie(){
+  if(!enJeu()||st.absent)return;
+  st.absent=true;st.sorties++;sauver();
+  document.body.classList.add('cache');
+  pousser('quiz_exit',{p_session:st.session,p_type:'sortie'});
+}
+function retourEcran(){
+  if(!st||!st.absent)return;
+  st.absent=false;sauver();
+  if(!enJeu())return;
+  if(st.sorties>=st.max){fermer();return}
+  var reste=st.max-st.sorties;
+  $('voileCompte').textContent=st.sorties+' / '+st.max;
+  $('voileTexte').textContent='Le chrono a continué pendant votre absence. '+(reste===1?'À la prochaine sortie, le quiz se ferme et votre superviseur est informé.':'Encore '+reste+' sorties, et le quiz se ferme.');
+  $('voile').classList.add('actif');$('voileBtn').focus();
+}
+$('voileBtn').addEventListener('click',function(){$('voile').classList.remove('actif');document.body.classList.remove('cache')});
+document.addEventListener('visibilitychange',function(){if(document.hidden)sortie();else retourEcran()});
+window.addEventListener('blur',function(){sortie()});
+window.addEventListener('focus',function(){retourEcran()});
+window.addEventListener('pagehide',function(){sortie()});
+['copy','cut','contextmenu','dragstart','selectstart'].forEach(function(e){document.addEventListener(e,function(ev){if(ev.target&&ev.target.id==='code')return;ev.preventDefault()})});
+document.addEventListener('keyup',function(ev){if(ev.key==='PrintScreen'&&enJeu()){sortie();retourEcran()}});
+document.addEventListener('keydown',function(ev){if((ev.ctrlKey||ev.metaKey)&&['p','s','c','u'].indexOf((ev.key||'').toLowerCase())>=0&&enJeu())ev.preventDefault()});
+
+/* ---------- Reprise après fermeture ou rechargement de la page ---------- */
+(function reprise(){
+  horsLigne(!navigator.onLine);
+  var s=charger();
+  if(!s||!s.session||!s.q)return;
+  st=s;
+  if(st.phase==='consignes'){consignes();return}
+  if(st.phase==='envoi'){montrer('envoi');pomper();finir(0);return}
+  if(st.phase==='ferme'){fermer();return}
+  if(st.phase==='q'||st.phase==='r'){
+    filigrane();
+    if(!st.absent){st.sorties++;pousser('quiz_exit',{p_session:st.session,p_type:'sortie'})}
+    st.absent=true;sauver();
+    if(st.phase==='q'){
+      if(Date.now()>=st.fin){st.faites.push(st.idx);st.choix[st.idx]={p:-1,ms:st.sec*1000};
+        pousser('quiz_answer',{p_session:st.session,p_idx:st.idx,p_pos:-1,p_ms:st.sec*1000});st.phase='r';sauver();suivanteApresRetour();}
+      else{afficher();retourEcran()}
+    }else{suivanteApresRetour()}
+    pomper();return;
+  }
+  st=null;sauver();
+})();
+function suivanteApresRetour(){
+  st.absent=false;
+  if(st.sorties>=st.max){fermer();return}
+  suivante();
+  if(st&&st.phase==='q'){st.absent=true;retourEcran()}
+}
+})();
+</script>
+</body>
+</html>
