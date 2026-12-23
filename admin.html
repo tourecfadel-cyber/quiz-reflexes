@@ -28,7 +28,7 @@ h2{font-size:22px;letter-spacing:-.01em;margin-bottom:4px}
 section{margin-top:44px}
 #porte{max-width:460px;margin:9vh auto;padding:0 24px}
 #porte label{display:block;font-weight:700;margin:22px 0 6px}
-#porte input{width:100%;padding:13px;border:2px solid var(--noir);font-size:18px}
+#porte input[type=text],#porte input[type=password]{width:100%;padding:13px;border:2px solid var(--noir);font-size:18px}
 #porte .btn{width:100%;margin-top:16px;padding:15px;font-size:17px}
 .erreur{margin-top:12px;padding:10px 12px;background:var(--rouge-fond);color:var(--rouge);font-weight:700;display:none}
 .demo{background:var(--orange);color:var(--noir);padding:10px 28px;font-weight:700;display:none}
@@ -94,19 +94,36 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
 </head>
 <body>
 <div class="bandeau"><span class="carre"></span>Réflexe anti-arnaque<span style="font-weight:400;color:#BDBDBD">Espace responsable</span>
-  <div class="droite" id="barreDroite" style="display:none"><span id="maj"></span><button class="btn contour petit" id="btnActualiser">Actualiser</button><button class="btn contour petit" id="btnSortir">Se déconnecter</button></div>
+  <div class="droite" id="barreDroite" style="display:none"><span id="qui"></span><span id="maj"></span><button class="btn contour petit" id="btnActualiser">Actualiser</button><button class="btn contour petit" id="btnSortir">Se déconnecter</button></div>
 </div>
 <div class="demo" id="bandeauDemo">Données de démonstration : 36 agents simulés et les essais faits avec les codes DEMO. Aucun agent réel.</div>
 
 <div id="porte">
   <h1 id="porteTitre">Espace responsable</h1>
-  <p class="sous" id="porteTexte" style="margin-top:10px">Saisissez le code responsable pour voir les résultats.</p>
-  <form id="formPorte" autocomplete="off">
-    <label for="mdp" id="mdpLabel">Code responsable</label>
-    <input type="password" id="mdp" required>
-    <div id="confirmeBloc" style="display:none"><label for="mdp2">Confirmez le code</label><input type="password" id="mdp2"></div>
+  <p class="sous" id="porteTexte" style="margin-top:10px">Connectez-vous avec votre adresse e-mail et votre mot de passe.</p>
+  <form id="formPorte" autocomplete="on">
+    <div id="nomBloc" style="display:none"><label for="pNom">Votre nom et prénom</label><input type="text" id="pNom" autocomplete="name"></div>
+    <label for="pLogin">Adresse e-mail</label>
+    <input type="text" id="pLogin" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="mdp" id="mdpLabel">Mot de passe</label>
+    <input type="password" id="mdp" autocomplete="current-password">
+    <div id="confirmeBloc" style="display:none"><label for="mdp2">Confirmez le mot de passe</label><input type="password" id="mdp2" autocomplete="new-password"></div>
     <div class="erreur" id="errPorte" role="alert"></div>
-    <button class="btn" type="submit" id="btnPorte">Ouvrir</button>
+    <button class="btn" type="submit" id="btnPorte">Se connecter</button>
+  </form>
+  <p class="note" style="margin-top:18px">Démonstration : saisissez le code DEMO01 à la place de l'adresse e-mail, sans mot de passe.</p>
+</div>
+
+<div id="changer" style="display:none;max-width:460px;margin:9vh auto;padding:0 24px">
+  <h1>Choisissez votre mot de passe</h1>
+  <p class="sous" style="margin-top:10px">Première connexion : remplacez le mot de passe provisoire par le vôtre. Au moins 10 caractères.</p>
+  <form id="formChanger" autocomplete="off">
+    <label for="cNouveau" style="display:block;font-weight:700;margin:22px 0 6px">Nouveau mot de passe</label>
+    <input type="password" id="cNouveau" autocomplete="new-password" style="width:100%;padding:13px;border:2px solid var(--noir);font-size:18px" required>
+    <label for="cNouveau2" style="display:block;font-weight:700;margin:22px 0 6px">Confirmez le mot de passe</label>
+    <input type="password" id="cNouveau2" autocomplete="new-password" style="width:100%;padding:13px;border:2px solid var(--noir);font-size:18px" required>
+    <div class="erreur" id="errChanger" role="alert"></div>
+    <button class="btn" type="submit" style="width:100%;margin-top:16px;padding:15px;font-size:17px">Enregistrer et ouvrir</button>
   </form>
 </div>
 
@@ -192,6 +209,16 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
       <textarea id="liste" placeholder="OUEDRAOGO ; Awa ; 70123456 ; Boutique&#10;SAWADOGO ; Issa ; 76543210 ; ADKontact"></textarea>
       <div class="outil"><button class="btn noir" id="btnAjouter">Inscrire et créer les codes</button><button class="btn contour" id="btnCodes">Télécharger la liste des codes</button><span id="okAjout" class="note"></span></div>
     </section>
+    <section id="comptes" style="display:none">
+      <h2>Accès des responsables</h2><p class="sous">Vous seul pouvez créer ces accès. Chaque responsable voit les mêmes résultats que vous et choisit son mot de passe à sa première connexion.</p>
+      <div class="outil">
+        <div><label for="nNom">Nom et prénom</label><input id="nNom" maxlength="80"></div>
+        <div><label for="nLogin">Adresse e-mail (sert d'identifiant)</label><input id="nLogin" maxlength="120" autocapitalize="none" spellcheck="false"></div>
+        <button class="btn noir" id="btnCreerResp">Créer l'accès</button>
+      </div>
+      <div id="provisoire" class="vide" style="display:none;margin-bottom:14px;color:var(--noir)"></div>
+      <div id="listeResp"></div>
+    </section>
   </div>
 </main>
 
@@ -201,7 +228,7 @@ textarea{width:100%;min-height:110px;margin-bottom:10px}
 var API='https://tlizccllwxrfjltswnkt.supabase.co/rest/v1/rpc/';
 var CLE='sb_publishable_fDdyM5txZS08b6fpkAEVnQ_WTNnD4G_';
 var $=function(id){return document.getElementById(id)};
-var code=null, demo=false, creation=false, donnees=null, agents=[];
+var code=null, demo=false, creation=false, donnees=null, agents=[], role='', ancienMdp='';
 if(/[?&]demo=1/.test(location.search))demo=true;
 
 function rpc(fn,args){
@@ -232,41 +259,71 @@ function erreur(id,txt){var e=$(id);e.textContent=txt;e.style.display=txt?'block
 rpc('admin_etat').then(function(r){
   if(!r.configure){
     creation=true;
-    $('porteTitre').textContent='Créez le code responsable';
-    $('porteTexte').textContent='Première ouverture : choisissez le code qui protégera les résultats. Au moins 10 caractères. Il ne pourra pas être relu : notez-le en lieu sûr.';
-    $('mdpLabel').textContent='Nouveau code responsable';$('confirmeBloc').style.display='block';$('btnPorte').textContent='Créer le code et ouvrir';
+    $('porteTitre').textContent='Créez le compte principal';
+    $('porteTexte').textContent='Première ouverture : ce compte passera toujours et lui seul pourra créer les accès des autres responsables. Mot de passe d\'au moins 10 caractères.';
+    $('nomBloc').style.display='block';$('confirmeBloc').style.display='block';$('btnPorte').textContent='Créer le compte et ouvrir';
+  }else{
+    var j=null;try{j=JSON.parse(sessionStorage.getItem('reflexe.resp'))}catch(e){}
+    if(j&&j.jeton)rpc('admin_tableau',{p_code:j.jeton,p_demo:false}).then(function(t){if(t.ok)ouvrir(j,t)});
   }
 },function(){erreur('errPorte','Connexion impossible. Vérifiez le réseau et rechargez la page.')});
 
 $('formPorte').addEventListener('submit',function(ev){
   ev.preventDefault();erreur('errPorte','');
-  var v=$('mdp').value;
-  if(creation&&!/^\s*demo/i.test(v)){
-    if(v.length<10){erreur('errPorte','Le code doit compter au moins 10 caractères.');return}
-    if(v!==$('mdp2').value){erreur('errPorte','Les deux saisies sont différentes.');return}
-    rpc('admin_configurer',{p_code:v}).then(function(r){
-      if(r.ok){creation=false;entrer(v)}else erreur('errPorte',r.erreur==='deja_configure'?'Un code responsable existe déjà. Rechargez la page.':'Code refusé.');
-    },function(){erreur('errPorte','Connexion impossible.')});
-  }else entrer(v);
+  var l=$('pLogin').value.trim(),v=$('mdp').value,b=$('btnPorte');
+  if(/^demo/i.test(l)){
+    demo=true;b.disabled=true;
+    rpc('admin_tableau',{p_code:l,p_demo:true}).then(function(t){b.disabled=false;
+      if(!t.ok){erreur('errPorte','Code de démonstration inconnu.');return}
+      code=l;role='demo';montrerApp('Démonstration');afficher(t);chargerAgents();
+    },function(){b.disabled=false;erreur('errPorte','Connexion impossible.')});
+    return;
+  }
+  if(creation){
+    if(!$('pNom').value.trim()){erreur('errPorte','Indiquez votre nom et prénom.');return}
+    if(l.length<5){erreur('errPorte','Indiquez votre adresse e-mail.');return}
+    if(v.length<10){erreur('errPorte','Le mot de passe doit compter au moins 10 caractères.');return}
+    if(v!==$('mdp2').value){erreur('errPorte','Les deux mots de passe sont différents.');return}
+  }else if(!v){erreur('errPorte','Saisissez votre mot de passe.');return}
+  b.disabled=true;
+  (creation?rpc('resp_initialiser',{p_login:l,p_nom:$('pNom').value.trim(),p_mdp:v}):rpc('resp_connexion',{p_login:l,p_mdp:v})).then(function(r){
+    b.disabled=false;
+    if(!r.ok){erreur('errPorte',r.erreur==='bloque'?'Trop d\'essais : accès bloqué 10 minutes.':r.erreur==='deja_configure'?'Le compte principal existe déjà. Rechargez la page pour vous connecter.':'Adresse e-mail ou mot de passe incorrect. Après 5 erreurs, l\'accès est bloqué 10 minutes.');return}
+    creation=false;$('mdp').value='';$('mdp2').value='';
+    if(r.doit_changer){code=r.jeton;role=r.role;ancienMdp=v;$('porte').style.display='none';$('changer').style.display='block';$('cNouveau').focus();return}
+    connecte(r);
+  },function(){b.disabled=false;erreur('errPorte','Connexion impossible.')});
 });
-function entrer(v){
-  var estDemo=/^\s*demo/i.test(v);
-  if(estDemo)demo=true;
-  $('btnPorte').disabled=true;
-  rpc('admin_tableau',{p_code:v,p_demo:demo}).then(function(r){
-    $('btnPorte').disabled=false;
-    if(!r.ok){erreur('errPorte','Code refusé. Après 5 erreurs, l\'accès est bloqué 10 minutes.');return}
-    code=v;$('mdp').value='';$('mdp2').value='';
-    $('porte').style.display='none';$('app').style.display='block';$('barreDroite').style.display='flex';
-    $('gestion').style.display=estDemo?'none':'block';
-    afficher(r);chargerAgents();if(!estDemo)qr();
-  },function(){$('btnPorte').disabled=false;erreur('errPorte','Connexion impossible.')});
+$('formChanger').addEventListener('submit',function(ev){
+  ev.preventDefault();erreur('errChanger','');
+  var n=$('cNouveau').value;
+  if(n.length<10){erreur('errChanger','Au moins 10 caractères.');return}
+  if(n!==$('cNouveau2').value){erreur('errChanger','Les deux mots de passe sont différents.');return}
+  rpc('resp_changer_mdp',{p_jeton:code,p_ancien:ancienMdp,p_nouveau:n}).then(function(r){
+    if(!r.ok){erreur('errChanger','Mot de passe refusé : choisissez-en un autre, différent du mot de passe provisoire.');return}
+    ancienMdp='';$('cNouveau').value='';$('cNouveau2').value='';$('changer').style.display='none';
+    connecte({jeton:code,role:role,nom:''});
+  },function(){erreur('errChanger','Connexion impossible.')});
+});
+function connecte(r){
+  try{sessionStorage.setItem('reflexe.resp',JSON.stringify({jeton:r.jeton,role:r.role,nom:r.nom}))}catch(e){}
+  rpc('admin_tableau',{p_code:r.jeton,p_demo:false}).then(function(t){if(t.ok)ouvrir(r,t);else erreur('errPorte','Session refusée. Reconnectez-vous.')});
+}
+function ouvrir(r,t){
+  code=r.jeton;role=r.role;demo=false;montrerApp(r.nom||'');afficher(t);chargerAgents();qr();
+  if(role==='principal'){$('comptes').style.display='block';chargerResp()}
+}
+function montrerApp(nom){
+  $('porte').style.display='none';$('changer').style.display='none';$('app').style.display='block';$('barreDroite').style.display='flex';
+  $('qui').textContent=nom;$('gestion').style.display=role==='demo'?'none':'block';
 }
 function actualiser(){
   rpc('admin_tableau',{p_code:code,p_demo:demo}).then(function(r){if(r.ok)afficher(r)});
 }
 $('btnActualiser').addEventListener('click',actualiser);
-$('btnSortir').addEventListener('click',function(){location.reload()});
+$('btnSortir').addEventListener('click',function(){try{sessionStorage.removeItem('reflexe.resp')}catch(e){}
+  if(role==='demo'){location.reload();return}
+  rpc('resp_deconnexion',{p_jeton:code}).then(function(){location.reload()},function(){location.reload()})});
 $('btnImprimer').addEventListener('click',function(){window.print()});
 
 /* ---------- Tableau de bord ---------- */
@@ -412,6 +469,39 @@ $('btnReglages').addEventListener('click',function(){
   if(donnees&&nom!==donnees.reglages.campagne&&!confirm('Passer à « '+nom+' » ? Chaque agent pourra refaire un quiz.'))return;
   rpc('admin_reglages',{p_code:code,p_campagne:nom,p_variante:parseInt($('rVariante').value,10)}).then(function(r){
     $('okReglages').textContent=r.ok?'Enregistré.':'Refusé : vérifiez le nom de la semaine.';if(r.ok){actualiser();chargerAgents()}});
+});
+
+/* ---------- Accès des responsables ---------- */
+function provisoire(login,mdp){
+  var z=$('provisoire');z.textContent='';z.style.display='block';
+  z.appendChild(el('strong','','Accès créé pour '+login+'. '));
+  z.appendChild(document.createTextNode('Mot de passe provisoire, affiché une seule fois : '));
+  z.appendChild(el('span','code',mdp));
+  z.appendChild(el('div','note','Transmettez-le au responsable. Il devra le remplacer par le sien à sa première connexion.'));
+}
+function chargerResp(){
+  rpc('resp_liste',{p_jeton:code}).then(function(r){
+    if(!r.ok)return;var z=$('listeResp');z.textContent='';
+    z.appendChild(tableau([
+      {t:'Responsable',f:function(x){var w=el('div');w.appendChild(el('strong','',x.nom));w.appendChild(el('div','note',x.login));return w}},
+      {t:'Rôle',f:function(x){return el('span','etiq '+(x.role==='principal'?'':'gris'),x.role==='principal'?'Compte principal':'Responsable')}},
+      {t:'État',f:function(x){return el('span','etiq '+(!x.actif?'rouge':x.doit_changer?'orange':'vert'),!x.actif?'Désactivé':x.doit_changer?'Mot de passe provisoire':'Actif')}},
+      {t:'Dernière connexion',f:function(x){return x.derniere_connexion?quand(x.derniere_connexion):'Jamais'}},
+      {t:'',f:function(x){if(x.role==='principal')return '';var w=el('div');
+        var a=el('button','btn contour petit',x.actif?'Désactiver':'Réactiver');a.addEventListener('click',function(){rpc('resp_gerer',{p_jeton:code,p_id:x.id,p_action:x.actif?'desactiver':'activer'}).then(chargerResp)});
+        var b=el('button','btn contour petit','Nouveau mot de passe');b.addEventListener('click',function(){if(!confirm('Créer un nouveau mot de passe provisoire pour '+x.nom+' ?'))return;
+          rpc('resp_gerer',{p_jeton:code,p_id:x.id,p_action:'reinitialiser'}).then(function(r){if(r.ok)provisoire(x.login,r.mdp_provisoire);chargerResp()})});
+        w.appendChild(a);w.appendChild(document.createTextNode(' '));w.appendChild(b);return w}}
+    ],r.responsables||[],'Aucun accès.'));
+  });
+}
+$('btnCreerResp').addEventListener('click',function(){
+  var n=$('nNom').value.trim(),l=$('nLogin').value.trim();
+  if(!n||l.length<5){alert('Indiquez le nom et l\'adresse e-mail du responsable.');return}
+  rpc('resp_creer',{p_jeton:code,p_login:l,p_nom:n}).then(function(r){
+    if(!r.ok){alert(r.erreur==='existe'?'Cette adresse a déjà un accès.':'Création refusée.');return}
+    $('nNom').value='';$('nLogin').value='';provisoire(r.login,r.mdp_provisoire);chargerResp();
+  });
 });
 
 /* ---------- Exports ---------- */
